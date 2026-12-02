@@ -1,2 +1,2 @@
 # binsho-dashboard
-Public performance dashboard for Binsho, a rule-based portfolio strategy built in Python. Time-weighted returns and drawdowns against a benchmark, updated daily. Relative figures only.
+AI-assisted development of a rule-based software platform in Python. Verification before implementation: practical experiment and work sample by Volker Wieben. This dashboard shows measurements from unattended simulated operation on a paper account since 12 Oct 2026. Binsho is the name of the derived portfolio strategy, compared with buy-and-hold indices. Not an offer, not investment advice, no third-party money.

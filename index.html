@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noai, noimageai">
-<title>Binsho Dashboard</title>
-<meta name="description" content="Public performance dashboard for Binsho, a rule-based portfolio strategy. Relative figures only.">
+<title>KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
+<meta name="description" content="Verifikation vor Implementierung: Praxisversuch und Arbeitsprobe von Volker Wieben. Messwerte aus dem Simulationsbetrieb, kein Finanzprodukt.">
 <style>
   .viz-root {
     --fs: 1;
@@ -15,7 +15,7 @@
     --grid: #e1e0d9; --border: #e1e0d9;
     --series-1: #2a78d6; --series-2: #eb6834; --series-3: #05a070;
     --good: #006300; --bad: #b3261e;
-    --kpi-pos: #2e7d4f; --kpi-neg: #b23b32; --kpi-neutral: #33322f;
+    --kpi-neutral: #33322f;
   }
   .viz-root[data-theme="dark"] {
     color-scheme: dark;
@@ -24,15 +24,20 @@
     --grid: #2c2c2a; --border: #2c2c2a;
     --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
     --good: #0ca30c; --bad: #e66767;
-    --kpi-pos: #6cbf8a; --kpi-neg: #e5776c; --kpi-neutral: #dcdbd5;
+    --kpi-neutral: #dcdbd5;
   }
   * { box-sizing: border-box; }
   body { margin: 0; }
   .viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
     font: calc(15px * var(--fs))/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 48px; }
-  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; }
-  header .intro { flex: 1 1 420px; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 32px; }
+  header .side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  @media (max-width: 760px) {
+    header { grid-template-columns: minmax(0, 1fr); }
+    header .side { align-items: flex-start; }
+  }
+  header h1, header p.teaser { text-wrap: balance; }
   .a11y { display: flex; gap: 8px; flex-wrap: wrap; }
   .a11y .grp { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
   .a11y button { font: inherit; font-size: calc(13px * var(--fs)); color: var(--text-primary); background: transparent; border: 0;
@@ -43,6 +48,20 @@
   .a11y button:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
   header h1 { font-size: calc(26px * var(--fs)); margin: 0 0 4px; letter-spacing: -0.01em; }
   header p { margin: 0; color: var(--text-secondary); }
+  header p.teaser { font-size: calc(16px * var(--fs)); margin-bottom: 8px; }
+  .dl { display: inline-flex; align-items: center; gap: 14px; padding: 14px 22px 14px 18px;
+    border: 1.5px solid var(--series-1); border-radius: 12px; background: var(--surface-1); color: var(--text-primary);
+    text-decoration: none; font-size: calc(15px * var(--fs)); line-height: 1.3; white-space: nowrap; }
+  .dl:hover { background: var(--series-1); color: #fff; }
+  .dl:hover small, .dl:hover svg { color: inherit; }
+  .dl:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+  .dl svg { flex: none; width: 26px; height: 26px; color: var(--series-1); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dl b { display: block; font-weight: 600; }
+  .dl small { display: block; margin-top: 2px; font-size: calc(13px * var(--fs)); color: var(--text-muted); }
+  .measured { margin: 32px 0 0; }
+  .measured h2 { font-size: calc(20px * var(--fs)); margin: 0 0 6px; }
+  .measured p { margin: 0 0 8px; color: var(--text-secondary); font-size: calc(13px * var(--fs)); }
+  .measured .meta { margin-top: 4px; }
   .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; color: var(--text-secondary); font-size: calc(13px * var(--fs)); }
   .meta:empty::before { content: "\00a0"; }  /* keep one line reserved until the data arrives */
   /* KPI tiles: equal columns (6, 3, 2 or 1, set by fitTiles()), three fixed rows per tile */
@@ -55,8 +74,6 @@
     font-variant-numeric: proportional-nums; color: var(--kpi-neutral); }  /* large standalone figures: proportional digits */
   .tile .ctx { font-size: calc(0.75rem * var(--fs)); line-height: 1.3; height: 1.3em; margin-top: 6px; color: var(--text-muted);
     font-variant-numeric: tabular-nums; }
-  .tile .value.up { color: var(--kpi-pos); }
-  .tile .value.down { color: var(--kpi-neg); }
   .tile .value.none { color: var(--text-muted); font-weight: 400; }
   .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 8px; margin-bottom: 16px; }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -95,16 +112,20 @@
     .card.cmp { padding-left: 10px; padding-right: 10px; }
   }
   .method { padding-bottom: 4px; }
-  .method p { font-size: calc(13px * var(--fs)); color: var(--text-secondary); margin: 6px 0 12px; }
-  .method p.glossary, .disclaimer { font-size: calc(12px * var(--fs)); color: var(--text-secondary); }
-  .method p.glossary { margin: 12px 0 8px; }
-  .disclaimer { margin: 8px 0 0; }
+  .method .notes { font-size: calc(13px * var(--fs)); color: var(--text-secondary); }
+  .method .notes > p { margin: 6px 0 4px; }
+  .method .notes h3 { font-size: calc(13px * var(--fs)); color: var(--text-primary); margin: 14px 0 4px; }
+  .method .notes h3:first-child { margin-top: 10px; }
+  .method .notes ul { margin: 0 0 6px; padding-left: 20px; }
+  .method .notes li { margin: 4px 0; }
+  .method .notes li ul { margin: 4px 0 0; }
+  .method .notes b { color: var(--text-primary); }
+  .legal p { font-size: calc(13px * var(--fs)); color: var(--text-secondary); margin: 0 0 8px; }
   footer { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border);
     font-size: calc(12px * var(--fs)); color: var(--text-muted); }
   footer a { color: var(--text-secondary); text-decoration: none; }
   footer a:hover { text-decoration: none; }
   footer a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-  .pos { color: var(--kpi-pos); } .neg { color: var(--kpi-neg); }
   .err { padding: 16px; border: 1px solid var(--bad); border-radius: 10px; color: var(--bad); }
 </style>
 </head>
@@ -113,24 +134,37 @@
 <main>
   <header>
     <div class="intro">
-      <h1>Binsho Dashboard</h1>
-      <p data-i18n="lead"></p>
-      <div class="meta" id="meta"></div>
+      <h1 data-i18n="h1"></h1>
+      <p class="teaser" data-i18n="teaser"></p>
+      <p class="lead" data-i18n="lead"></p>
     </div>
-    <div class="a11y" role="toolbar" id="a11y">
-      <div class="grp">
-        <button type="button" id="lang-de" lang="de">DE</button>
-        <button type="button" id="lang-en" lang="en">EN</button>
+    <div class="side">
+      <div class="a11y" role="toolbar" id="a11y">
+        <div class="grp">
+          <button type="button" id="lang-de" lang="de">DE</button>
+          <button type="button" id="lang-en" lang="en">EN</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="fs-dn">A−</button>
+          <button type="button" id="fs-up">A+</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="theme"></button>
+        </div>
       </div>
-      <div class="grp">
-        <button type="button" id="fs-dn">A−</button>
-        <button type="button" id="fs-up">A+</button>
-      </div>
-      <div class="grp">
-        <button type="button" id="theme"></button>
-      </div>
+      <a class="dl" href="2026-10-Volker-Wieben-KI-gestuetzte-Entwicklung-regelbasierte-Softwareplattform.pdf" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        <span><b data-i18n="pdf"></b><small data-i18n="pdfMeta"></small></span>
+      </a>
     </div>
   </header>
+
+  <section class="measured">
+    <h2 data-i18n="measured"></h2>
+    <p data-i18n="measuredText"></p>
+    <p id="m-oos"></p>
+    <div class="meta" id="meta"></div>
+  </section>
 
   <noscript><p class="err">Bitte JavaScript aktivieren. · Please enable JavaScript.</p></noscript>
   <section class="tiles" id="tiles" aria-busy="true"></section>
@@ -159,15 +193,13 @@
 
   <section class="card method">
     <h2 data-i18n="method"></h2>
-    <p data-i18n="mTwr"></p>
-    <p data-i18n="mDd"></p>
-    <p data-i18n="mRatio"></p>
-    <p data-i18n="mCalmar"></p>
-    <p id="m-oos"></p>
-    <p class="glossary" data-i18n="glossary"></p>
+    <div class="notes" data-i18n="notes"></div>
   </section>
 
-  <p class="disclaimer" data-i18n="disclaimer"></p>
+  <div class="legal">
+    <p data-i18n="isText"></p>
+    <p data-i18n="isNotText"></p>
+  </div>
 
   <footer>
     <a href="impressum.html" data-i18n="legal"></a>
@@ -182,59 +214,97 @@
 <script>
 const T = {
   en: {
-    lead: "Strategic core portfolio with a rule-based Bitcoin satellite, developed in Python with AI assistance following the principle “verification before implementation”. Performance compared with buy-and-hold benchmarks, shown in relative figures only.",
+    h1: "AI-assisted development of a rule-based software platform in Python",
+    teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
+    lead: "This dashboard shows the final test stage: unattended simulated operation.",
+    pdf: "Download the write-up",
+    pdfMeta: "PDF · 5 pages · in German",
+    isText: "This is a private, self-funded development project and a work sample for method and implementation.",
+    isNotText: "This is not an offer, not investment advice or a recommendation, not instructions for replication, not management of third-party money. Past figures are not a reliable indicator of future results.",
+    measured: "Measurements of the experiment",
+    measuredText: "What is measured is whether the derived portfolio strategy (“Binsho”) behaves in live operation as the backtest led to expect. The comparison indices serve as a comparison, not as a target.",
     growth: "Return",
     growthDesc: "Time-weighted, after trading commissions, before taxes, deposits removed.",
     drawdown: "Drawdown",
     drawdownDesc: "Decline from the previous high.",
-    comparison: "Comparison",
-    method: "Method",
-    mTwr: "<b>Return</b> is time-weighted (TWR), after trading commissions and before taxes: deposits and withdrawals are removed, so the figure reflects the strategy, not the timing of capital.",
-    mDd: "<b>Drawdown</b> is measured on that return index.",
-    mRatio: "<b>Drawdown ratio</b> = Binsho's maximum drawdown divided by the benchmark's over the same period; below 1 means shallower losses. It is shown once the benchmark has fallen at least 1 %.",
-    mCalmar: "<b>CAGR</b> (compound annual growth rate) and <b>Calmar ratio</b> (CAGR ÷ max drawdown) are shown in the Calmar ratio tile after 12 months.",
-    mOos: d => `<b>Out-of-sample</b><br>All figures shown come from operation since ${d}, after the strategy had been fully developed and fixed. Backtest data is neither shown nor mixed in. Benchmarks are held fully invested from the same day (buy-and-hold).`,
-    disclaimer: "Legal notice: Not investment advice or a recommendation, not an offer. Past performance is not a reliable indicator of future results. Short observation period, limited significance.",
-    glossary: "<b>TWR</b> (time-weighted return): performance with the effect of deposits and withdrawals removed.<br><b>Max drawdown</b>: the largest decline from a previous peak to a later low.<br><b>Calmar ratio</b>: annual return (CAGR) divided by the size of the maximum drawdown.",
+    comparison: "Comparison indices (buy-and-hold)",
+    method: "How the figures are to be read",
+    notes: `<h3>Return figures</h3>
+      <ul>
+        <li><b>Time-weighted return (TWR):</b> Shows the pure performance of the strategy, after trading commissions but before taxes. Because deposits and withdrawals are removed, this figure measures the strategy and not the timing of cash flows.</li>
+        <li><b>CAGR (compound annual growth rate):</b> Indicates how much the capital has grown on average per year. (Note: shown only after 12 months.)</li>
+      </ul>
+      <h3>Risk figures</h3>
+      <ul>
+        <li><b>Drawdown:</b> Measures the loss in value on the basis of the return index above.</li>
+        <li><b>Maximum drawdown (max drawdown):</b> The largest percentage decline from a previous peak to the following low.</li>
+        <li><b>Drawdown ratio:</b> Compares Binsho's maximum loss with that of the respective comparison index over the same period (Binsho ÷ comparison index).
+          <ul><li><b>Reading aid:</b> A value below 1 means that Binsho's losses were shallower than those of the comparison index. (Shown once the comparison index has fallen at least 1 %.)</li></ul>
+        </li>
+      </ul>
+      <h3>Return-to-risk ratio</h3>
+      <ul>
+        <li><b>Calmar ratio:</b> Relates the compound annual growth rate (CAGR) to the maximum loss (max drawdown). A higher value means more return per unit of decline. (Note: shown together with the CAGR in the corresponding tile after 12 months.)</li>
+      </ul>`,
+    mOos: d => `All figures shown come from operation since ${d} (“out-of-sample”), after the strategy had been fully developed and fixed. Backtest data is neither shown nor mixed in. The comparison indices are held fully invested from the same day (buy-and-hold).`,
     stale: "Data delayed",
     legal: "Legal notice &amp; Privacy",
     keyFigures: "Key figures",
-    paper: "Unattended live simulation on a paper account",
+    paper: "Simulated operation (paper account)",
     since: (d, n) => `Since ${d} · ${n} days`, asOf: d => `Data as of ${d}`,
-    twr: "Return (TWR)", sinceStart: "since start", vs: n => `vs ${n}`, excess: "Relative return",
+    twr: "Return (TWR)", sinceStart: "since start", vs: n => `vs ${n}`, excess: "Difference to index",
     maxDd: "Max drawdown", curDd: "Current drawdown", fromHigh: "from peak",
     calmar: "Calmar ratio", after12: "with CAGR",
-    thReturn: "Return", thMaxDd: "Max drawdown", thExcess: "Binsho relative return", thRatio: "Drawdown ratio",
-    chartGrowth: "Growth: Binsho vs benchmarks", chartDd: "Drawdown: Binsho vs benchmarks",
+    thReturn: "Return", thMaxDd: "Max drawdown", thExcess: "Difference Binsho", thRatio: "Drawdown ratio",
+    chartGrowth: "Return: Binsho and comparison indices", chartDd: "Drawdown: Binsho and comparison indices",
     noData: "No data published yet.",
     toolbar: "Display settings", langDe: "Deutsch", langEn: "English",
     smaller: "Smaller text", larger: "Larger text", toDark: "Switch to dark mode", toLight: "Switch to light mode",
   },
   de: {
-    lead: "Strategisches Kernportfolio mit regelbasiert gesteuertem Bitcoin-Satelliten, KI-gestützt in Python entwickelt nach dem Prinzip „Verifikation vor Implementierung“. Wertentwicklung im Vergleich zu Buy-and-Hold-Benchmarks, dargestellt ausschließlich in relativen Kennzahlen.",
+    h1: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
+    teaser: "Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage",
+    lead: "Dieses Dashboard zeigt die letzte Prüfinstanz: den unbeaufsichtigten Simulationsbetrieb.",
+    pdf: "Ausarbeitung herunterladen",
+    pdfMeta: "PDF · 5 Seiten",
+    isText: "Dies ist ein privates, selbst finanziertes Entwicklungsprojekt und eine Arbeitsprobe für Methodik und Umsetzung.",
+    isNotText: "Dies ist kein Angebot, keine Anlageberatung oder -empfehlung, keine Anleitung zur Nachbildung, keine Verwaltung von Fremdgeld. Vergangene Werte sind kein verlässlicher Indikator für künftige Ergebnisse.",
+    measured: "Messwerte des Versuchs",
+    measuredText: "Gemessen wird, ob sich die hergeleitete Portfolio-Strategie („Binsho“) im laufenden Betrieb so verhält, wie der Backtest erwarten ließ. Die Vergleichsindizes dienen dabei als Vergleich, nicht als Ziel.",
     growth: "Rendite",
     growthDesc: "Zeitgewichtet, nach Handelsgebühren, vor Steuern, bereinigt um Einzahlungen.",
     drawdown: "Drawdown",
     drawdownDesc: "Rückgang vom vorherigen Hoch.",
-    comparison: "Vergleich",
-    method: "Methode",
-    mTwr: "<b>Rendite</b> ist zeitgewichtet (TWR), nach Handelsgebühren und vor Steuern: Ein- und Auszahlungen sind herausgerechnet, die Kennzahl zeigt also die Strategie, nicht den Zeitpunkt des Kapitals.",
-    mDd: "<b>Drawdown</b> wird auf diesem Renditeindex gemessen.",
-    mRatio: "<b>Drawdown-Verhältnis</b> = maximaler Drawdown von Binsho geteilt durch den der Benchmark im selben Zeitraum; ein Wert unter 1 bedeutet flachere Verluste. Es wird angezeigt, sobald die Benchmark mindestens 1 % gefallen ist.",
-    mCalmar: "<b>CAGR</b> (durchschnittliche jährliche Rendite) und <b>Calmar-Ratio</b> (CAGR ÷ max. Drawdown) werden nach 12 Monaten in der Kachel Calmar-Ratio angezeigt.",
-    mOos: d => `<b>Out-of-Sample</b><br>Alle dargestellten Werte stammen aus dem Betrieb seit dem ${d}, nach abgeschlossener Entwicklung und Festlegung der Strategie. Backtest-Daten werden weder gezeigt noch eingemischt. Die Vergleichsindizes werden ab demselben Tag voll investiert gehalten (Buy-and-hold).`,
-    disclaimer: "Rechtlicher Hinweis: Keine Anlageberatung oder -empfehlung, kein Angebot. Vergangene Wertentwicklung ist kein verlässlicher Indikator für künftige Ergebnisse. Kurzer Beobachtungszeitraum, eingeschränkte Aussagekraft.",
-    glossary: "<b>TWR</b> (zeitgewichtete Rendite): Wertentwicklung ohne den Einfluss von Ein- und Auszahlungen.<br><b>Max. Drawdown</b>: größter Rückgang von einem bisherigen Höchststand bis zu einem späteren Tiefpunkt.<br><b>Calmar-Ratio</b>: jährliche Rendite (CAGR) geteilt durch den Betrag des maximalen Drawdowns.",
+    comparison: "Vergleichsindizes (Buy-and-hold)",
+    method: "So sind die Kennzahlen zu lesen",
+    notes: `<h3>Rendite-Kennzahlen</h3>
+      <ul>
+        <li><b>Zeitgewichtete Rendite (TWR):</b> Zeigt die reine Wertentwicklung der Strategie, nach Handelsgebühren, aber vor Steuern. Da Ein- und Auszahlungen herausgerechnet werden, misst dieser Wert die Strategie und nicht den Zeitpunkt der Kapitalflüsse.</li>
+        <li><b>CAGR (Durchschnittliche jährliche Rendite):</b> Gibt an, wie stark das Kapital im Durchschnitt pro Jahr gewachsen ist. (Hinweis: Wird erst nach 12 Monaten Laufzeit angezeigt.)</li>
+      </ul>
+      <h3>Risiko-Kennzahlen</h3>
+      <ul>
+        <li><b>Drawdown:</b> Misst den Wertverlust auf Basis des oben genannten Renditeindex.</li>
+        <li><b>Maximaler Drawdown (Max. Drawdown):</b> Der größte prozentuale Rückgang vom bisherigen Höchststand bis zum darauffolgenden Tiefpunkt.</li>
+        <li><b>Drawdown-Verhältnis:</b> Vergleicht den maximalen Verlust von Binsho mit dem des jeweiligen Vergleichsindex im selben Zeitraum (Binsho ÷ Vergleichsindex).
+          <ul><li><b>Lesehilfe:</b> Ein Wert unter 1 bedeutet, dass die Verluste von Binsho flacher ausfielen als die des Vergleichsindex. (Wird angezeigt, sobald der Vergleichsindex um mindestens 1 % gefallen ist.)</li></ul>
+        </li>
+      </ul>
+      <h3>Rendite-Risiko-Verhältnis</h3>
+      <ul>
+        <li><b>Calmar-Ratio:</b> Setzt die durchschnittliche jährliche Rendite (CAGR) ins Verhältnis zum maximalen Verlust (Max. Drawdown). Ein höherer Wert bedeutet mehr Rendite je Einheit Rückgang. (Hinweis: Wird zusammen mit der CAGR nach 12 Monaten in der entsprechenden Kachel angezeigt.)</li>
+      </ul>`,
+    mOos: d => `Alle dargestellten Werte stammen aus dem Betrieb seit dem ${d} („out-of-sample“), nach abgeschlossener Entwicklung und Festlegung der Strategie. Backtest-Daten werden weder gezeigt noch eingemischt. Die Vergleichsindizes werden ab demselben Tag voll investiert gehalten (Buy-and-hold).`,
     stale: "Datenstand verzögert",
     legal: "Impressum &amp; Datenschutz",
     keyFigures: "Kennzahlen",
-    paper: "Unbeaufsichtigte Live-Simulation mit Papierdepot",
+    paper: "Simulationsbetrieb (Papierdepot)",
     since: (d, n) => `Seit ${d} · ${n} Tage`, asOf: d => `Datenstand ${d}`,
-    twr: "Rendite (TWR)", sinceStart: "seit Start", vs: n => `ggü. ${n}`, excess: "Relative Rendite",
+    twr: "Rendite (TWR)", sinceStart: "seit Start", vs: n => `ggü. ${n}`, excess: "Abstand zum Index",
     maxDd: "Max. Drawdown", curDd: "Akt. Drawdown", fromHigh: "vom Höchststand",
     calmar: "Calmar-Ratio", after12: "mit CAGR",
-    thReturn: "Rendite", thMaxDd: "Max. Drawdown", thExcess: "Relative Rendite Binsho", thRatio: "Drawdown-Verhältnis",
-    chartGrowth: "Wachstum: Binsho im Vergleich zu Benchmarks", chartDd: "Drawdown: Binsho im Vergleich zu Benchmarks",
+    thReturn: "Rendite", thMaxDd: "Max. Drawdown", thExcess: "Abstand Binsho", thRatio: "Drawdown-Verhältnis",
+    chartGrowth: "Rendite: Binsho und Vergleichsindizes", chartDd: "Drawdown: Binsho und Vergleichsindizes",
     noData: "Noch keine Daten veröffentlicht.",
     toolbar: "Darstellung", langDe: "Deutsch", langEn: "English",
     smaller: "Schrift kleiner", larger: "Schrift größer", toDark: "Zum dunklen Modus wechseln", toLight: "Zum hellen Modus wechseln",
@@ -301,10 +371,7 @@ function pct(x, d = 1, sign = true) {
 }
 const num = (x, d = 2) => x == null ? "–" : dec(x.toFixed(d)).replace("-", "−");
 const kpiPct = (x, signed = true) => x == null ? null : pct(x, 1, signed);
-const kpiTone = s => s.startsWith("+") ? "up" : s.startsWith("−") ? "down" : "";
-// table colour follows the displayed (rounded) value, like the tiles
-const cls = x => x == null ? "" : ({ up: "pos", down: "neg" })[kpiTone(pct(x))] || "";
-// Equal columns: 6 in a row, else 3, else 2, else 1 — never 4 or 5, so rows stay full.
+// Equal columns: 6 in a row, else 3, else 2, else 1, never 4 or 5, so rows stay full.
 // Width needed per tile is measured from its widest single-line text, so language and text size are covered.
 function fitTiles() {
   const host = el("tiles"); if (!host || !host.children.length) return;
@@ -423,17 +490,17 @@ function drawdownOf(rows, key) {
 function renderTiles(m) {
   const L = t(), host = el("tiles"); if (!host) return;
   const k = m ? m.kpi : {}, b = m ? m.benchmarks : { msci_world: {}, sp500: {} }, annual = k.cagr != null;
-  // [label, value, tone, context]; tone "signed" colours by sign, "neutral" never does
+  // [label, value, context]; values in one neutral colour (measurements, not a scorecard)
   const tiles = [
-    [L.twr, kpiPct(k.twr), "signed", L.sinceStart],
-    [L.excess, kpiPct(b.msci_world.excess), "signed", L.vs("MSCI World")],
-    [L.excess, kpiPct(b.sp500.excess), "signed", L.vs("S&P 500")],
-    [L.maxDd, kpiPct(k.max_dd, false), "neutral", `MSCI World ${kpiPct(b.msci_world.max_dd, false) ?? "–"}`],
-    [L.curDd, kpiPct(k.current_dd, false), "neutral", L.fromHigh],
-    [L.calmar, annual && k.calmar != null ? num(k.calmar) : null, "neutral", annual ? `CAGR ${kpiPct(k.cagr) ?? "–"}` : L.after12],
+    [L.twr, kpiPct(k.twr), L.sinceStart],
+    [L.excess, kpiPct(b.msci_world.excess), L.vs("MSCI World")],
+    [L.excess, kpiPct(b.sp500.excess), L.vs("S&P 500")],
+    [L.maxDd, kpiPct(k.max_dd, false), `MSCI World ${kpiPct(b.msci_world.max_dd, false) ?? "–"}`],
+    [L.curDd, kpiPct(k.current_dd, false), L.fromHigh],
+    [L.calmar, annual && k.calmar != null ? num(k.calmar) : null, annual ? `CAGR ${kpiPct(k.cagr) ?? "–"}` : L.after12],
   ];
-  host.innerHTML = tiles.map(([l, v, tone, s]) => {
-    const c = v == null ? "none" : tone === "signed" ? kpiTone(v) : "";
+  host.innerHTML = tiles.map(([l, v, s]) => {
+    const c = v == null ? "none" : "";
     return `<div class="tile"><div class="label">${l}</div><div class="value ${c}">${v ?? "–"}</div><div class="ctx">${s || "&nbsp;"}</div></div>`;
   }).join("");
   host.setAttribute("aria-busy", m ? "false" : "true");
@@ -463,7 +530,7 @@ function render(m) {
   el("cmp").innerHTML = `<tr><th></th><th>${L.thReturn}</th><th>${L.thMaxDd}</th><th>${L.thExcess}</th><th>${L.thRatio}</th></tr>
     <tr><td>Binsho</td><td>${pct(k.twr)}</td><td>${pct(k.max_dd, 1, false)}</td><td>–</td><td>–</td></tr>` +
     ["msci_world", "sp500"].map(key => `<tr><td>${shortName(key)}<sup>${noteMark(key)}</sup></td><td>${pct(b[key].twr)}</td><td>${pct(b[key].max_dd, 1, false)}</td>
-      <td class="${cls(b[key].excess)}">${pct(b[key].excess)}</td><td>${num(b[key].dd_ratio)}</td></tr>`).join("");
+      <td>${pct(b[key].excess)}</td><td>${num(b[key].dd_ratio)}</td></tr>`).join("");
   // full fund names with ISIN as a footnote (fixed here, not from metrics.json), short names in the table
   el("cmp-note").innerHTML = ["msci_world", "sp500"].map(key => `<sup>${noteMark(key)}</sup> ${FUND_NOTE[key]}`).join("<br>");
 }

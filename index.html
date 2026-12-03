@@ -19,12 +19,26 @@
   article tr:last-child td { border-bottom: 0; }
   article .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
 
-  figure { margin: 20px 0 22px; }
+  /* key boxes: the short reading path (at a glance, transferability) */
+  .keybox { margin: 32px 0 8px; padding: 18px 22px 8px; background: var(--surface-1); border: 1px solid var(--border);
+    border-left: 4px solid var(--accent); border-radius: 10px; }
+  .keybox h2 { font-size: calc(16px * var(--fs)); margin: 0 0 8px; color: var(--accent); letter-spacing: 0.01em; }
+  .keybox ul { list-style: none; padding: 0; margin: 0 0 10px; }
+  .keybox li { margin: 0 0 8px; }
+  .keybox li b { color: var(--text-primary); }
+  .keybox ol { list-style: decimal; padding-left: 22px; margin: 6px 0 0; }
+  .keybox ol li { margin: 0; }
+  .keybox a { color: var(--accent); font-weight: 600; text-underline-offset: 2px; }
+  .keybox a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .keybox + h2 { margin-top: 40px; }
+
+  /* figures as cards: they break up the running text */
+  figure { margin: 22px 0 24px; padding: 18px 18px 14px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; }
   figure .fig { overflow-x: auto; }
   figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
   figcaption { margin-top: 8px; }
   @media (min-width: 761px) {
-    figure.side { float: right; width: 250px; margin: 6px 0 12px 28px; }
+    figure.side { float: right; width: 280px; margin: 6px 0 12px 28px; }
     .clear { clear: both; }
   }
   @media (max-width: 760px) { figure.side svg { max-width: 260px; } }
@@ -87,6 +101,23 @@
 
   <!-- ============================== Deutsch ============================== -->
   <article lang="de" data-lang="de">
+    <section class="keybox" aria-labelledby="glance-de">
+      <h2 id="glance-de">Auf einen Blick</h2>
+      <ul>
+        <li><b>Frage:</b> Wie belastbar sind Ergebnisse aus der Zusammenarbeit mit Large Language Models und wie lassen sie sich unabhängig prüfen?</li>
+        <li><b>Vorgehen:</b>
+          <ol>
+            <li>Aufbau einer prototypischen Datenpipeline über API als Grundlage von Messreihen.</li>
+            <li>LLMs unterschiedlicher Anbieter prüfen ihre Ergebnisse wechselseitig. Widersprüche werden durch gezielte Rückfragen geklärt.</li>
+            <li>Vor jeder Messung werden Abnahmekriterien festgelegt. Die stabilisierte Strategie wird als Referenzstand eingefroren.</li>
+            <li>Jede neue Idee wird gegen den Referenzstand gemessen und zurückgewiesen, wenn sie ihn nicht übertrifft.</li>
+            <li>Umbau von Monolith zu Framework, hier muss die neue Logik über die gesamte Historie dieselben Entscheidungen ohne Abweichungen treffen wie die alte.</li>
+            <li>Abschließend läuft das System unbeaufsichtigt mit Live-Marktdaten und simulierten Aufträgen.</li>
+          </ol>
+        </li>
+        <li><b>Ergebnis:</b> ein lauffähiges, geprüftes System, erstellt ohne Vorerfahrung in Python. KI-Werkzeuge ersetzten die fehlende Programmiererfahrung, nicht das Urteil aus der Ingenieurspraxis. <a href="dashboard.html">Hier zum Dashboard&nbsp;»</a></li>
+      </ul>
+    </section>
     <h2 id="fragestellung"><span class="nr">1</span>Fragestellung und Prüfrahmen</h2>
     <p class="question">Wie belastbar sind Ergebnisse, die in der Zusammenarbeit mit aktuellen Large Language Models (LLMs) entstehen?</p>
     <p>Viele Aufgaben, die einem LLM im Chat gestellt werden, liefern Antworten, die zunächst belastbar wirken. Ob sie halten, zeigt sich erst bei gezielter Prüfung. Bis dahin bleiben Halluzinationen, also plausibel formulierte, aber erfundene Inhalte, verborgen. Die erste methodische Entscheidung betraf daher den Prüfrahmen, nicht die Aufgabe. Gewählt wurde Softwareentwicklung, weil Quellcode falsifizierbar ist: Eine falsche Antwort bricht dort schnell und ohne gezielte Suche. Ein erfundener Variablenname wird bereits im Editor markiert oder scheitert spätestens bei der Ausführung.</p>
@@ -181,11 +212,37 @@
 
     <h2 id="ergebnis"><span class="nr">8</span>Ergebnis und Übertragbarkeit</h2>
     <p>Die Ausgangsfrage ist durch einen Existenznachweis beantwortet: ein lauffähiges und geprüftes System, erstellt ohne Vorerfahrung in Python, in der Arbeit mit Programmierschnittstellen oder in der Versionsverwaltung. Das Modell ersetzte die fehlende Programmiererfahrung, nicht das Urteil. Dieses kam aus der Prüfpraxis der Ingenieursarbeit: Referenzstand, Abnahmekriterien, Freigabetor. Ohne sie entsteht mit denselben Werkzeugen lauffähiger Code, der nichts belegt.</p>
+    <section class="keybox" aria-labelledby="transfer-de">
+      <h2 id="transfer-de">Übertragbarkeit</h2>
+      <ul>
+        <li><b>Kriterien vor Umsetzung:</b> Abnahmekriterien und Referenzstand stehen fest, bevor gebaut wird. Der Regelfall ist die Zurückweisung (Abschnitte 3 und 6).</li>
+        <li><b>Plattformdenken:</b> ein geprüfter gemeinsamer Kern, neue Vorhaben als austauschbare Profile statt neuem Ablaufcode (Abschnitte 4 und 5).</li>
+        <li><b>Schutzfunktionen mit Augenmaß:</b> Eine Verlustbremse wurde verworfen, weil Fehlalarme den Betrieb blockieren. Empfohlen wird stattdessen ein Soll-Ist-Abgleich ohne Eingriff (Abschnitt 7).</li>
+        <li><b>Randbedingungen zuerst:</b> Externe Rahmenbedingungen grenzen den Lösungsraum ein, bevor Code entsteht (Abschnitt 6).</li>
+      </ul>
+    </section>
     <p class="endnote">Dieses Dokument beschreibt ein methodisches Vorgehen anhand eines privaten Entwicklungsprojekts. Es enthält keine Empfehlung, keine Anleitung zur Nachbildung und keine Aussage über finanzielle Ergebnisse.</p>
   </article>
 
   <!-- ============================== English ============================== -->
   <article lang="en" data-lang="en" hidden>
+    <section class="keybox" aria-labelledby="glance-en">
+      <h2 id="glance-en">At a glance</h2>
+      <ul>
+        <li><b>Question:</b> How reliable are results from collaboration with large language models, and how can they be verified independently?</li>
+        <li><b>Approach:</b>
+          <ol>
+            <li>Building a prototype data pipeline via API as the basis for measurement series.</li>
+            <li>LLMs from different providers cross-check each other's results. Contradictions are resolved through targeted follow-up questions.</li>
+            <li>Acceptance criteria are fixed before every measurement. The stabilised strategy is frozen as the reference version.</li>
+            <li>Every new idea is measured against the reference version and rejected if it does not beat it.</li>
+            <li>Restructuring from monolith to framework, where the new logic must make the same decisions as the old one over the entire history, without deviations.</li>
+            <li>Finally, the system runs unattended with live market data and simulated orders.</li>
+          </ol>
+        </li>
+        <li><b>Result:</b> a working, tested system, built without prior experience in Python. AI tools replaced the missing programming experience, not the judgement from engineering practice. <a href="dashboard.html">To the dashboard&nbsp;»</a></li>
+      </ul>
+    </section>
     <h2 id="question"><span class="nr">1</span>Research question and test framework</h2>
     <p class="question">How reliable are results produced in collaboration with current large language models (LLMs)?</p>
     <p>Many tasks put to an LLM in a chat produce answers that seem reliable at first. Whether they hold up only becomes clear under targeted testing. Until then, hallucinations, that is plausibly worded but invented content, remain hidden. The first methodological decision therefore concerned the test framework, not the task. Software development was chosen because source code is falsifiable: a wrong answer breaks quickly there, without any targeted search. An invented variable name is already flagged in the editor or fails at the latest when the code runs.</p>
@@ -280,6 +337,15 @@
 
     <h2 id="result"><span class="nr">8</span>Result and transferability</h2>
     <p>The original question is answered by a proof of existence: a working and tested system, built without prior experience in Python, in working with programming interfaces or in version control. The model replaced the missing programming experience, not the judgement. That came from the testing practice of engineering: reference version, acceptance criteria, release gate. Without them, the same tools produce runnable code that proves nothing.</p>
+    <section class="keybox" aria-labelledby="transfer-en">
+      <h2 id="transfer-en">Transferability</h2>
+      <ul>
+        <li><b>Criteria before implementation:</b> acceptance criteria and reference version are fixed before anything is built. Rejection is the normal case (sections 3 and 6).</li>
+        <li><b>Platform thinking:</b> one tested shared core, new projects as interchangeable profiles instead of new process code (sections 4 and 5).</li>
+        <li><b>Protective functions with a sense of proportion:</b> a loss brake was dropped because false alarms block operation. A target/actual comparison without intervention is recommended instead (section 7).</li>
+        <li><b>Constraints first:</b> external framework conditions narrow the solution space before any code is written (section 6).</li>
+      </ul>
+    </section>
     <p class="endnote">This document describes a methodological approach based on a private development project. It contains no recommendation, no instructions for replication and no statement about financial results.</p>
   </article>
 

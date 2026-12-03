@@ -3,15 +3,15 @@
 .viz-root {
   --fs: 1;
   color-scheme: light;
-  --surface-0: #f4f3ef; --surface-1: #fcfcfb;
-  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #706e69;
-  --grid: #e1e0d9; --border: #e1e0d9; --accent: #2a78d6; --label: #dcdbd5;
+  --surface-0: #f5f7fa; --surface-1: #ffffff;
+  --text-primary: #0f172a; --text-secondary: #3f4a5c; --text-muted: #64748b;
+  --grid: #e5e9f0; --border: #dde3ec; --accent: #0b5cad; --accent-soft: #eaf2fb; --label: #e5e9f0;
 }
 .viz-root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-0: #121211; --surface-1: #1a1a19;
-  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
-  --grid: #2c2c2a; --border: #2c2c2a; --accent: #3987e5; --label: #3a3a37;
+  --surface-0: #0e1116; --surface-1: #161b22;
+  --text-primary: #e8edf3; --text-secondary: #b6c0cc; --text-muted: #8591a1;
+  --grid: #262d38; --border: #2a3240; --accent: #4f9be6; --accent-soft: #15253a; --label: #2a3240;
 }
 * { box-sizing: border-box; }
 html { scrollbar-gutter: stable; }  /* same horizontal position with and without a scrollbar */

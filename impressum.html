@@ -5,43 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <title>Impressum und Datenschutz</title>
+<link rel="stylesheet" href="site.css">
 <style>
-  .viz-root {
-    --fs: 1;
-    color-scheme: light;
-    --surface-0: #f4f3ef; --surface-1: #fcfcfb;
-    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #706e69;
-    --border: #e1e0d9; --accent: #2a78d6;
-  }
-  .viz-root[data-theme="dark"] {
-    color-scheme: dark;
-    --surface-0: #121211; --surface-1: #1a1a19;
-    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
-    --border: #2c2c2a; --accent: #3987e5;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; }
-  .viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
-    font: calc(15px * var(--fs))/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
-  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
-  header h1 { font-size: calc(26px * var(--fs)); margin: 0 0 4px; letter-spacing: -0.01em; }
-  header p { margin: 0; }
-  .a11y { display: flex; gap: 8px; flex-wrap: wrap; }
-  .a11y .grp { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
-  .a11y button { font: inherit; font-size: calc(13px * var(--fs)); color: var(--text-primary); background: transparent; border: 0;
-    min-width: 36px; min-height: 34px; padding: 4px 10px; cursor: pointer; }
-  .a11y .grp button + button { border-left: 1px solid var(--border); }
-  .a11y button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-  .a11y button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  .card h2 { font-size: calc(15px * var(--fs)); margin: 0 0 8px; }
-  .card p { font-size: calc(14px * var(--fs)); color: var(--text-secondary); margin: 0 0 10px; }
-  .card p:last-child { margin-bottom: 0; }
-  address { font-style: normal; font-size: calc(14px * var(--fs)); }
-  a { color: var(--accent); }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .back { font-size: calc(13px * var(--fs)); }
+  /* legal notice only */
+  header + .card, header + noscript + .card { margin-top: 36px; }
+  .card p:last-child { margin-bottom: 10px; }
+  address { font-style: normal; font-size: calc(15px * var(--fs)); line-height: 1.6; color: var(--text-secondary); margin-bottom: 10px; }
+  main a:not(.switch) { color: var(--accent); }
+  main a:not(.switch):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .err { padding: 16px; border: 1px solid var(--border); border-radius: 10px; color: var(--text-secondary); }
 </style>
 </head>
@@ -51,16 +22,25 @@
   <header>
     <div>
       <h1 data-i18n="title"></h1>
-      <p class="back"><a href="index.html" data-i18n="back"></a></p>
     </div>
-    <div class="a11y" role="toolbar" id="a11y">
-      <div class="grp">
-        <button type="button" id="lang-de" lang="de">DE</button>
-        <button type="button" id="lang-en" lang="en">EN</button>
+    <div class="side">
+      <div class="a11y" role="toolbar" id="a11y">
+        <div class="grp">
+          <button type="button" id="lang-de" lang="de">DE</button>
+          <button type="button" id="lang-en" lang="en">EN</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="fs-dn">A−</button>
+          <button type="button" id="fs-up">A+</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="theme"></button>
+        </div>
       </div>
-      <div class="grp">
-        <button type="button" id="theme"></button>
-      </div>
+      <a class="switch" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span><b data-i18n="switch"></b><small data-i18n="switchMeta"></small></span>
+      </a>
     </div>
   </header>
 
@@ -94,7 +74,8 @@ const KONTAKT = {
 const T = {
   de: {
     title: "Impressum und Datenschutz",
-    back: "← Zurück zum Dashboard",
+    switch: "Zur Projektstudie",
+    switchMeta: "Startseite",
     ddg: "Angaben gemäß § 5 DDG",
     email: "E-Mail",
     privacy: "Datenschutz",
@@ -103,11 +84,12 @@ const T = {
     p3: 'Weitere Informationen: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.',
     p4: "Reichweitenmessung: Diese Website nutzt GoatCounter (goatcounter.com), um anonym zu zählen, wie oft Seiten aufgerufen werden. Es werden keine Cookies gesetzt und keine Nutzerprofile erstellt. Erfasst werden die aufgerufene Seite, die verweisende Seite, Browser, Bildschirmgröße und Land. Die IP-Adresse wird nach Angaben des Anbieters nur zur Übermittlung verarbeitet und nicht gespeichert. Rechtsgrundlage ist das berechtigte Interesse an einer anonymen Reichweitenmessung (Art. 6 Abs. 1 lit. f DSGVO).",
     toolbar: "Darstellung", langDe: "Deutsch", langEn: "English",
-    toDark: "Zum dunklen Modus wechseln", toLight: "Zum hellen Modus wechseln",
+    smaller: "Schrift kleiner", larger: "Schrift größer", toDark: "Zum dunklen Modus wechseln", toLight: "Zum hellen Modus wechseln",
   },
   en: {
     title: "Legal notice and privacy",
-    back: "← Back to the dashboard",
+    switch: "To the project study",
+    switchMeta: "Start page",
     ddg: "Information pursuant to § 5 DDG (German Digital Services Act)",
     email: "Email",
     privacy: "Privacy",
@@ -116,7 +98,7 @@ const T = {
     p3: 'More information: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.',
     p4: "Audience measurement: This website uses GoatCounter (goatcounter.com) to count anonymously how often pages are visited. No cookies are set and no user profiles are created. The data recorded are the page visited, the referring page, browser, screen size and country. According to the provider, the IP address is processed only for transmission and is not stored. The legal basis is the legitimate interest in anonymous audience measurement (Art. 6(1)(f) GDPR).",
     toolbar: "Display settings", langDe: "Deutsch", langEn: "English",
-    toDark: "Switch to dark mode", toLight: "Switch to light mode",
+    smaller: "Smaller text", larger: "Larger text", toDark: "Switch to dark mode", toLight: "Switch to light mode",
   },
 };
 
@@ -128,7 +110,7 @@ const FS = [0.9, 1, 1.15, 1.3];
 const sysDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 let lang = store.get("lang") || ((navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en");
 if (!T[lang]) lang = "de";
-const fsIdx = Math.max(0, Math.min(FS.length - 1, parseInt(store.get("fs") ?? "1", 10) || 0));
+let fsIdx = Math.max(0, Math.min(FS.length - 1, parseInt(store.get("fs") ?? "1", 10) || 0));
 let theme = store.get("theme") || (sysDark && sysDark.matches ? "dark" : "light");
 const el = id => document.getElementById(id);
 
@@ -162,6 +144,8 @@ function applyText() {
   el("a11y").setAttribute("aria-label", L.toolbar);
   el("lang-de").setAttribute("aria-pressed", lang === "de"); el("lang-de").title = L.langDe;
   el("lang-en").setAttribute("aria-pressed", lang === "en"); el("lang-en").title = L.langEn;
+  el("fs-dn").setAttribute("aria-label", L.smaller); el("fs-dn").title = L.smaller;
+  el("fs-up").setAttribute("aria-label", L.larger); el("fs-up").title = L.larger;
   applyTheme();
   renderContact();
 }
@@ -171,7 +155,15 @@ el("lang-en").addEventListener("click", () => { lang = "en"; store.set("lang", l
 el("theme").addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; store.set("theme", theme); applyTheme(); });
 if (sysDark && sysDark.addEventListener) sysDark.addEventListener("change", e => { if (!store.get("theme")) { theme = e.matches ? "dark" : "light"; applyTheme(); } });
 
-el("root").style.setProperty("--fs", FS[fsIdx]);
+function applyFs() {
+  el("root").style.setProperty("--fs", FS[fsIdx]);
+  el("fs-dn").disabled = fsIdx === 0;
+  el("fs-up").disabled = fsIdx === FS.length - 1;
+}
+el("fs-dn").addEventListener("click", () => { if (fsIdx > 0) { fsIdx--; store.set("fs", fsIdx); applyFs(); } });
+el("fs-up").addEventListener("click", () => { if (fsIdx < FS.length - 1) { fsIdx++; store.set("fs", fsIdx); applyFs(); } });
+
+applyFs();
 applyText();
 </script>
 <script data-goatcounter="https://binsho.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

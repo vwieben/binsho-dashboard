@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noai, noimageai">
+<title>Dashboard · KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
+<meta name="description" content="Verifikation vor Implementierung: Praxisversuch und Arbeitsprobe von Volker Wieben. Messwerte aus dem Simulationsbetrieb, kein Finanzprodukt.">
+<link rel="stylesheet" href="site.css">
+<style>
+  /* dashboard only: series colours, measurement block, tiles, charts, comparison table, notes */
+  .viz-root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #05a070; --bad: #b3261e; --kpi-neutral: #33322f; }
+  .viz-root[data-theme="dark"] { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --bad: #e66767; --kpi-neutral: #dcdbd5; }
+  .measured h2 { margin-top: 36px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 4px; color: var(--text-secondary); font-size: calc(13px * var(--fs)); }
+  .meta:empty::before { content: "\00a0"; }  /* keep one line reserved until the data arrives */
+  .stale { color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; }
+  /* KPI tiles: equal columns (6, 3, 2 or 1, set by fitTiles()), three fixed rows per tile */
+  .tiles { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+  .tile { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile > div { width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .label { font-size: calc(0.8rem * var(--fs)); line-height: 1.3; height: 1.3em; color: var(--text-secondary); }
+  .tile .value { font-size: calc(1.8rem * var(--fs)); line-height: 1.2; height: 1.2em; margin-top: 6px; font-weight: 600;
+    font-variant-numeric: proportional-nums; color: var(--kpi-neutral); }  /* large standalone figures: proportional digits */
+  .tile .ctx { font-size: calc(0.75rem * var(--fs)); line-height: 1.3; height: 1.3em; margin-top: 6px; color: var(--text-muted);
+    font-variant-numeric: tabular-nums; }
+  .tile .value.none { color: var(--text-muted); font-weight: 400; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .pair .card { margin-bottom: 0; display: flex; flex-direction: column; min-width: 0; padding-bottom: 8px; }
+  .pair .legend { margin-top: auto; }
+  @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  /* side by side: the cards share row heights (subgrid: title, description, legend, chart), so legend
+     and chart start at the same height even when one description wraps to more lines than the other */
+  @media (min-width: 761px) { @supports (grid-template-rows: subgrid) {
+    .pair { row-gap: 0; }
+    .pair .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    .pair .legend { margin-top: 0; align-self: end; }
+  } }
+  .card p.caption.desc { margin: 0 0 1.5em; }  /* one line of air before the legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: calc(12px * var(--fs)); color: var(--text-secondary); margin-bottom: 6px; }
+  .legend span::before { content: ""; display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--c); }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { fill: var(--text-muted); font-size: calc(11px * var(--fs)); font-variant-numeric: tabular-nums; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: calc(12px * var(--fs)); box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
+  .tip b { display: block; margin-bottom: 2px; }
+  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+  #cmp { font-variant-numeric: tabular-nums; }
+  #cmp th, #cmp td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  #cmp th:first-child, #cmp td:first-child { text-align: left; }
+  #cmp td:not(:first-child) { white-space: nowrap; }
+  #cmp th { color: var(--text-secondary); }
+  .table-wrap { overflow-x: auto; }
+  .card p.caption.note { margin: 8px 0 10px; }
+  @media (max-width: 480px) {
+    main #cmp { font-size: calc(12px * var(--fs)); }
+    #cmp th, #cmp td { padding: 6px 3px; }
+    .card.cmp { padding-left: 10px; padding-right: 10px; }
+  }
+  .legal { margin-top: 8px; }
+  .err { padding: 16px; border: 1px solid var(--bad); border-radius: 10px; color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="viz-root" id="root">
+<main>
+  <header>
+    <div>
+      <h1 data-i18n="h1"></h1>
+      <p class="teaser" data-i18n="teaser"></p>
+      <p class="lead" data-i18n="lead"></p>
+    </div>
+    <div class="side">
+      <div class="a11y" role="toolbar" id="a11y">
+        <div class="grp">
+          <button type="button" id="lang-de" lang="de">DE</button>
+          <button type="button" id="lang-en" lang="en">EN</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="fs-dn">A−</button>
+          <button type="button" id="fs-up">A+</button>
+        </div>
+        <div class="grp">
+          <button type="button" id="theme"></button>
+        </div>
+      </div>
+      <a class="switch" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span><b data-i18n="study"></b><small data-i18n="studyMeta"></small></span>
+      </a>
+    </div>
+  </header>
+
+  <section class="measured">
+    <h2 data-i18n="measured"></h2>
+    <p data-i18n="measuredText"></p>
+    <p id="m-oos"></p>
+    <div class="meta" id="meta"></div>
+  </section>
+
+  <noscript><p class="err">Bitte JavaScript aktivieren. · Please enable JavaScript.</p></noscript>
+  <section class="tiles" id="tiles" aria-busy="true"></section>
+
+  <div class="pair">
+  <section class="card">
+    <h2 data-i18n="growth"></h2>
+    <p class="caption desc" data-i18n="growthDesc"></p>
+    <div class="legend" id="legend-idx"></div>
+    <div class="chart" id="chart-idx"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="drawdown"></h2>
+    <p class="caption desc" data-i18n="drawdownDesc"></p>
+    <div class="legend" id="legend-dd"></div>
+    <div class="chart" id="chart-dd"></div>
+  </section>
+  </div>
+
+  <section class="card cmp">
+    <h2 data-i18n="comparison"></h2>
+    <div class="table-wrap"><table id="cmp"></table></div>
+    <p class="caption note" id="cmp-note"></p>
+  </section>
+
+  <section class="card method">
+    <h2 data-i18n="method"></h2>
+    <div class="notes" data-i18n="notes"></div>
+  </section>
+
+  <div class="legal">
+    <p data-i18n="isText"></p>
+    <p data-i18n="isNotText"></p>
+  </div>
+
+  <footer>
+    <a href="impressum.html" data-i18n="legal"></a>
+    <span aria-hidden="true">·</span>
+    <a href="https://github.com/vwieben/binsho-dashboard">GitHub</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://www.linkedin.com/in/volkerwieben/">LinkedIn</a>
+  </footer>
+</main>
+</div>
+
+<script>
+const T = {
+  en: {
+    h1: "AI-assisted development of a rule-based software platform in Python",
+    teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
+    lead: "This dashboard shows the final test stage: unattended simulated operation.",
+    study: "To the project study",
+    studyMeta: "Method and decision-making",
+    isText: "This is a private, self-funded development project and a work sample for method and implementation.",
+    isNotText: "This is not an offer, not investment advice or a recommendation, not instructions for replication, not management of third-party money. Past figures are not a reliable indicator of future results.",
+    measured: "Measurements of the experiment",
+    measuredText: "What is measured is whether the derived portfolio strategy (“Binsho”) behaves in live operation as the backtest led to expect. The comparison indices serve as a comparison, not as a target.",
+    growth: "Return",
+    growthDesc: "Time-weighted, after trading commissions, before taxes, deposits removed.",
+    drawdown: "Drawdown",
+    drawdownDesc: "Decline from the previous high.",
+    comparison: "Comparison indices (buy-and-hold)",
+    method: "How the figures are to be read",
+    notes: `<h3>Return figures</h3>
+      <ul>
+        <li><b>Time-weighted return (TWR):</b> Shows the pure performance of the strategy, after trading commissions but before taxes. Because deposits and withdrawals are removed, this figure measures the strategy and not the timing of cash flows.</li>
+        <li><b>CAGR (compound annual growth rate):</b> Indicates how much the capital has grown on average per year. (Note: shown only after 12 months.)</li>
+      </ul>
+      <h3>Risk figures</h3>
+      <ul>
+        <li><b>Drawdown:</b> Measures the loss in value on the basis of the return index above.</li>
+        <li><b>Maximum drawdown (max drawdown):</b> The largest percentage decline from a previous peak to the following low.</li>
+        <li><b>Drawdown ratio:</b> Compares Binsho's maximum loss with that of the respective comparison index over the same period (Binsho ÷ comparison index).
+          <ul><li><b>Reading aid:</b> A value below 1 means that Binsho's losses were shallower than those of the comparison index. (Shown once the comparison index has fallen at least 1 %.)</li></ul>
+        </li>
+      </ul>
+      <h3>Return-to-risk ratio</h3>
+      <ul>
+        <li><b>Calmar ratio:</b> Relates the compound annual growth rate (CAGR) to the maximum loss (max drawdown). A higher value means more return per unit of decline. (Note: shown together with the CAGR in the corresponding tile after 12 months.)</li>
+      </ul>`,
+    mOos: d => `All figures shown come from operation since ${d} (“out-of-sample”), after the strategy had been fully developed and fixed. Backtest data is neither shown nor mixed in. The comparison indices are held fully invested from the same day (buy-and-hold).`,
+    stale: "Data delayed",
+    legal: "Legal notice &amp; Privacy",
+    keyFigures: "Key figures",
+    paper: "Simulated operation (paper account)",
+    since: (d, n) => `Since ${d} · ${n} days`, asOf: d => `Data as of ${d}`,
+    twr: "Return (TWR)", sinceStart: "since start", vs: n => `vs ${n}`, excess: "Difference to index",
+    maxDd: "Max drawdown", curDd: "Current drawdown", fromHigh: "from peak",
+    calmar: "Calmar ratio", after12: "with CAGR",
+    thReturn: "Return", thMaxDd: "Max drawdown", thExcess: "Difference Binsho", thRatio: "Drawdown ratio",
+    chartGrowth: "Return: Binsho and comparison indices", chartDd: "Drawdown: Binsho and comparison indices",
+    noData: "No data published yet.",
+    toolbar: "Display settings", langDe: "Deutsch", langEn: "English",
+    smaller: "Smaller text", larger: "Larger text", toDark: "Switch to dark mode", toLight: "Switch to light mode",
+  },
+  de: {
+    h1: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
+    teaser: "Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage",
+    lead: "Dieses Dashboard zeigt die letzte Prüfinstanz: den unbeaufsichtigten Simulationsbetrieb.",
+    study: "Zur Projektstudie",
+    studyMeta: "Methodik und Entscheidungsfindung",
+    isText: "Dies ist ein privates, selbst finanziertes Entwicklungsprojekt und eine Arbeitsprobe für Methodik und Umsetzung.",
+    isNotText: "Dies ist kein Angebot, keine Anlageberatung oder -empfehlung, keine Anleitung zur Nachbildung, keine Verwaltung von Fremdgeld. Vergangene Werte sind kein verlässlicher Indikator für künftige Ergebnisse.",
+    measured: "Messwerte des Versuchs",
+    measuredText: "Gemessen wird, ob sich die hergeleitete Portfolio-Strategie („Binsho“) im laufenden Betrieb so verhält, wie der Backtest erwarten ließ. Die Vergleichsindizes dienen dabei als Vergleich, nicht als Ziel.",
+    growth: "Rendite",
+    growthDesc: "Zeitgewichtet, nach Handelsgebühren, vor Steuern, bereinigt um Einzahlungen.",
+    drawdown: "Drawdown",
+    drawdownDesc: "Rückgang vom vorherigen Hoch.",
+    comparison: "Vergleichsindizes (Buy-and-hold)",
+    method: "So sind die Kennzahlen zu lesen",
+    notes: `<h3>Rendite-Kennzahlen</h3>
+      <ul>
+        <li><b>Zeitgewichtete Rendite (TWR):</b> Zeigt die reine Wertentwicklung der Strategie, nach Handelsgebühren, aber vor Steuern. Da Ein- und Auszahlungen herausgerechnet werden, misst dieser Wert die Strategie und nicht den Zeitpunkt der Kapitalflüsse.</li>
+        <li><b>CAGR (Durchschnittliche jährliche Rendite):</b> Gibt an, wie stark das Kapital im Durchschnitt pro Jahr gewachsen ist. (Hinweis: Wird erst nach 12 Monaten Laufzeit angezeigt.)</li>
+      </ul>
+      <h3>Risiko-Kennzahlen</h3>
+      <ul>
+        <li><b>Drawdown:</b> Misst den Wertverlust auf Basis des oben genannten Renditeindex.</li>
+        <li><b>Maximaler Drawdown (Max. Drawdown):</b> Der größte prozentuale Rückgang vom bisherigen Höchststand bis zum darauffolgenden Tiefpunkt.</li>
+        <li><b>Drawdown-Verhältnis:</b> Vergleicht den maximalen Verlust von Binsho mit dem des jeweiligen Vergleichsindex im selben Zeitraum (Binsho ÷ Vergleichsindex).
+          <ul><li><b>Lesehilfe:</b> Ein Wert unter 1 bedeutet, dass die Verluste von Binsho flacher ausfielen als die des Vergleichsindex. (Wird angezeigt, sobald der Vergleichsindex um mindestens 1 % gefallen ist.)</li></ul>
+        </li>
+      </ul>
+      <h3>Rendite-Risiko-Verhältnis</h3>
+      <ul>
+        <li><b>Calmar-Ratio:</b> Setzt die durchschnittliche jährliche Rendite (CAGR) ins Verhältnis zum maximalen Verlust (Max. Drawdown). Ein höherer Wert bedeutet mehr Rendite je Einheit Rückgang. (Hinweis: Wird zusammen mit der CAGR nach 12 Monaten in der entsprechenden Kachel angezeigt.)</li>
+      </ul>`,
+    mOos: d => `Alle dargestellten Werte stammen aus dem Betrieb seit dem ${d} („out-of-sample“), nach abgeschlossener Entwicklung und Festlegung der Strategie. Backtest-Daten werden weder gezeigt noch eingemischt. Die Vergleichsindizes werden ab demselben Tag voll investiert gehalten (Buy-and-hold).`,
+    stale: "Datenstand verzögert",
+    legal: "Impressum &amp; Datenschutz",
+    keyFigures: "Kennzahlen",
+    paper: "Simulationsbetrieb (Papierdepot)",
+    since: (d, n) => `Seit ${d} · ${n} Tage`, asOf: d => `Datenstand ${d}`,
+    twr: "Rendite (TWR)", sinceStart: "seit Start", vs: n => `ggü. ${n}`, excess: "Abstand zum Index",
+    maxDd: "Max. Drawdown", curDd: "Akt. Drawdown", fromHigh: "vom Höchststand",
+    calmar: "Calmar-Ratio", after12: "mit CAGR",
+    thReturn: "Rendite", thMaxDd: "Max. Drawdown", thExcess: "Abstand Binsho", thRatio: "Drawdown-Verhältnis",
+    chartGrowth: "Rendite: Binsho und Vergleichsindizes", chartDd: "Drawdown: Binsho und Vergleichsindizes",
+    noData: "Noch keine Daten veröffentlicht.",
+    toolbar: "Darstellung", langDe: "Deutsch", langEn: "English",
+    smaller: "Schrift kleiner", larger: "Schrift größer", toDark: "Zum dunklen Modus wechseln", toLight: "Zum hellen Modus wechseln",
+  },
+};
+
+// ---- settings (remembered per visitor where the browser allows it) ----
+const store = {
+  get(k) { try { return localStorage.getItem("binsho." + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem("binsho." + k, v); } catch (e) {} },
+};
+const FS = [0.9, 1, 1.15, 1.3];
+const sysDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+let lang = store.get("lang") || ((navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en");
+if (!T[lang]) lang = "en";
+let fsIdx = Math.max(0, Math.min(FS.length - 1, parseInt(store.get("fs") ?? "1", 10) || 0));
+let theme = store.get("theme") || (sysDark && sysDark.matches ? "dark" : "light");
+let data = null;
+const t = () => T[lang];
+
+const S = [
+  { key: "idx",        name: "Binsho",     c: "var(--series-1)", w: 2.5 },
+  { key: "msci_world", name: "MSCI World", c: "var(--series-2)", w: 2 },
+  { key: "sp500",      name: "S&P 500",    c: "var(--series-3)", w: 2 },
+];
+const shortName = key => S.find(s => s.key === key).name;
+const noteMark = key => ({ msci_world: "1", sp500: "2" })[key];
+// footnote text is the same in German and English (fund names are proper names)
+const FUND_NOTE = {
+  msci_world: "ISIN IE00B4L5Y983 · iShares Core MSCI World UCITS ETF, Acc, EUR",
+  sp500:      "ISIN IE00B5BMR087 · iShares Core S&amp;P 500 UCITS ETF, Acc, EUR",
+};
+// Xetra calendar as in yoshi/portfolio/takt.py: weekdays except New Year, Good Friday, Easter Monday,
+// 1 May, 24-26 Dec and 31 Dec. Dates are handled as UTC midnight.
+function easterUTC(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return Date.UTC(y, Math.floor(n / 31) - 1, n % 31 + 1);
+}
+function isXetraDay(ms) {
+  const dt = new Date(ms), wd = dt.getUTCDay(), md = (dt.getUTCMonth() + 1) * 100 + dt.getUTCDate();
+  if (wd === 0 || wd === 6 || [101, 501, 1224, 1225, 1226, 1231].includes(md)) return false;
+  const e = easterUTC(dt.getUTCFullYear());
+  return ms !== e - 2 * 864e5 && ms !== e + 864e5;
+}
+// Delayed when more than 2 Xetra trading days lie after as_of, up to and including today.
+function isStale(asOf) {
+  const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  let n = 0;
+  for (let ms = Date.parse(asOf + "T00:00:00Z") + 864e5; ms <= today; ms += 864e5) if (isXetraDay(ms)) n++;
+  return n > 2;
+}
+
+const dec = s => lang === "de" ? s.replace(".", ",") : s;
+// Percentages everywhere: real minus (U+2212), "+" for positive (if sign), narrow no-break space (U+202F) before "%".
+// Rounds half away from zero first, so -0.04 % shows as "0,0 %" (no sign, neutral colour).
+function pct(x, d = 1, sign = true) {
+  if (x == null) return "–";
+  const f = Math.pow(10, d), r = Math.sign(x) * Math.round(Math.abs(x) * 100 * f) / f;
+  const s = r < 0 ? "−" : r > 0 && sign ? "+" : "";
+  return s + dec(Math.abs(r).toFixed(d)) + " %";
+}
+const num = (x, d = 2) => x == null ? "–" : dec(x.toFixed(d)).replace("-", "−");
+const kpiPct = (x, signed = true) => x == null ? null : pct(x, 1, signed);
+// Equal columns: 6 in a row, else 3, else 2, else 1, never 4 or 5, so rows stay full.
+// Width needed per tile is measured from its widest single-line text, so language and text size are covered.
+function fitTiles() {
+  const host = el("tiles"); if (!host || !host.children.length) return;
+  const gap = 12, W = host.clientWidth;
+  let need = 0;
+  for (const tile of host.children) {
+    const cs = getComputedStyle(tile);
+    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    for (const line of tile.children) need = Math.max(need, Math.ceil(line.scrollWidth) + pad);
+  }
+  const cols = [6, 3, 2].find(n => n * need + (n - 1) * gap <= W) || 1;
+  host.style.setProperty("--cols", cols);
+}
+if (window.ResizeObserver) new ResizeObserver(() => fitTiles()).observe(document.getElementById("tiles"));
+else window.addEventListener("resize", fitTiles);
+const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+const el = (id) => document.getElementById(id);
+// Out-of-sample start: from metrics.json (start), until it arrives the known first day of operation
+const OOS_START = "2026-10-12";
+function renderOos() {
+  const s = new Date((data ? data.start : OOS_START) + "T00:00:00");
+  const d = lang === "de" ? s.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })
+    : s.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  el("m-oos").innerHTML = t().mOos(d);
+}
+
+function legend(id, series) {
+  el(id).innerHTML = series.map(s => `<span style="--c:${s.c}">${s.name}</span>`).join("");
+}
+
+// Charts are drawn at the container's real pixel width (no viewBox scaling), so axis text keeps its
+// CSS px size on every screen. Same width -> same height and same left margin, so the two charts
+// side by side line up. Redrawn when the width or the text size changes.
+const charts = {};  // id -> [rows, series, opts]
+function lineChart(id, rows, series, opts) {
+  charts[id] = [rows, series, opts];
+  const host = el(id), W = Math.floor(host.clientWidth); if (!W) return;
+  const fpx = 11 * FS[fsIdx];                                   // axis text size, as in .chart text
+  const H = Math.round(Math.max(200, Math.min(300, W * 0.62)));
+  const m = { t: 10, r: 12, b: Math.ceil(fpx + 15), l: Math.ceil(fpx * 4.4) + 8 };
+  host.dataset.w = W;
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, n = rows.length;
+  let lo = Infinity, hi = -Infinity;
+  rows.forEach(r => series.forEach(s => { const v = r[s.key]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+  if (opts.zeroTop) hi = 0;
+  // headroom below only: the top edge of the plot is the highest value, in both charts the same rule,
+  // so the 0 % lines line up as long as the return has not risen above 0 %
+  const pad = (hi - lo) * 0.08 || 1; lo -= pad;
+  const x = i => m.l + (n === 1 ? iw / 2 : i * iw / (n - 1));
+  const y = v => m.t + (hi - v) / (hi - lo) * ih;
+  // ticks
+  const step = niceStep((hi - lo) / 5), ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(v);
+  const xt = [0, Math.round((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
+  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label}">`;
+  ticks.forEach(v => svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>
+    <text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${opts.tick(v, step)}</text>`);
+  xt.forEach(i => svg += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${fmtDate(rows[i].d)}</text>`);
+  if (opts.base != null) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(opts.base)}" y2="${y(opts.base)}" stroke="var(--text-muted)" stroke-width="1"/>`;
+  [...series].reverse().forEach(s => {
+    const d = rows.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[s.key]).toFixed(1)}`).join("");
+    svg += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  svg += `<line id="${id}-x" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-muted)" stroke-width="1" visibility="hidden"/>`;
+  series.forEach((s, k) => svg += `<circle id="${id}-p${k}" r="4" fill="${s.c}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`);
+  svg += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tip"></div>`;
+  host.innerHTML = svg;
+
+  const svgEl = host.querySelector("svg"), tip = host.querySelector(".tip"), xl = el(id + "-x");
+  function show(evt) {
+    const b = svgEl.getBoundingClientRect(), sx = (evt.clientX - b.left) * W / b.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((sx - m.l) / iw * (n - 1))));
+    xl.setAttribute("x1", x(i)); xl.setAttribute("x2", x(i)); xl.setAttribute("visibility", "visible");
+    series.forEach((s, k) => { const p = el(`${id}-p${k}`); p.setAttribute("cx", x(i)); p.setAttribute("cy", y(rows[i][s.key])); p.setAttribute("visibility", "visible"); });
+    tip.innerHTML = `<b>${fmtDate(rows[i].d)}</b>` + series.map(s => `<div><i style="--c:${s.c}"></i>${s.name}: ${opts.tip(rows[i][s.key])}</div>`).join("");
+    tip.style.display = "block";
+    // horizontal: right of the crosshair, else left of it, else centred on it (narrow screens)
+    const k = b.width / W, px = x(i) * k, tw = tip.offsetWidth, th = tip.offsetHeight;
+    const left = px + 14 + tw <= b.width ? px + 14 : px - 14 - tw >= 0 ? px - 14 - tw : Math.max(0, Math.min(b.width - tw, px - tw / 2));
+    // vertical: top of the plot, unless that hides one of the markers -> bottom of the plot
+    const ys = series.map(s => y(rows[i][s.key]) * k);
+    const hides = top => left < px + 6 && left + tw > px - 6 && ys.some(v => v >= top - 6 && v <= top + th + 6);
+    let top = 8;
+    if (hides(top)) { const bottom = (m.t + ih) * k - th - 4; if (!hides(bottom)) top = bottom; }
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function hide() { xl.setAttribute("visibility", "hidden"); tip.style.display = "none";
+    series.forEach((s, k) => el(`${id}-p${k}`).setAttribute("visibility", "hidden")); }
+  svgEl.addEventListener("pointermove", show); svgEl.addEventListener("pointerleave", hide);
+}
+
+function redrawCharts() { Object.keys(charts).forEach(id => lineChart(id, ...charts[id])); }
+if (window.ResizeObserver) {
+  let raf = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      // only when a chart's width really changed (avoids redraw loops)
+      if (Object.keys(charts).some(id => +el(id).dataset.w !== Math.floor(el(id).clientWidth))) redrawCharts();
+    });
+  }).observe(document.querySelector(".pair"));
+} else window.addEventListener("resize", redrawCharts);
+
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+
+function drawdownOf(rows, key) {
+  let peak = -Infinity;
+  return rows.map(r => { peak = Math.max(peak, r[key]); return r[key] / peak - 1; });
+}
+
+// Tiles. Without data (m == null) they render as placeholders: same labels and contexts, value "–",
+// so height and column count are already final before metrics.json arrives (no layout jump).
+function renderTiles(m) {
+  const L = t(), host = el("tiles"); if (!host) return;
+  const k = m ? m.kpi : {}, b = m ? m.benchmarks : { msci_world: {}, sp500: {} }, annual = k.cagr != null;
+  // [label, value, context]; values in one neutral colour (measurements, not a scorecard)
+  const tiles = [
+    [L.twr, kpiPct(k.twr), L.sinceStart],
+    [L.excess, kpiPct(b.msci_world.excess), L.vs("MSCI World")],
+    [L.excess, kpiPct(b.sp500.excess), L.vs("S&P 500")],
+    [L.maxDd, kpiPct(k.max_dd, false), `MSCI World ${kpiPct(b.msci_world.max_dd, false) ?? "–"}`],
+    [L.curDd, kpiPct(k.current_dd, false), L.fromHigh],
+    [L.calmar, annual && k.calmar != null ? num(k.calmar) : null, annual ? `CAGR ${kpiPct(k.cagr) ?? "–"}` : L.after12],
+  ];
+  host.innerHTML = tiles.map(([l, v, s]) => {
+    const c = v == null ? "none" : "";
+    return `<div class="tile"><div class="label">${l}</div><div class="value ${c}">${v ?? "–"}</div><div class="ctx">${s || "&nbsp;"}</div></div>`;
+  }).join("");
+  host.setAttribute("aria-busy", m ? "false" : "true");
+  fitTiles();
+}
+
+function render(m) {
+  const L = t();
+  const stale = isStale(m.as_of) ? `<span class="stale">${L.stale}</span>` : "";
+  el("meta").innerHTML = `<span>${L.paper}</span><span>${L.since(fmtDate(m.start), m.days)}</span><span>${L.asOf(fmtDate(m.as_of))}</span>${stale}`;
+  const b = m.benchmarks, k = m.kpi;
+  renderTiles(m);
+  renderOos();
+
+  const rows = m.series;
+  // axis decimals follow the tick step, so a narrow range never repeats a label
+  const tickDec = step => step >= 0.01 - 1e-9 ? 0 : 1;
+  // growth shown as change since start (index 100 -> 0 %), same format as the tiles
+  const chgRows = rows.map(r => { const o = { d: r.d }; S.forEach(s => o[s.key] = r[s.key] / 100 - 1); return o; });
+  legend("legend-idx", S);
+  lineChart("chart-idx", chgRows, S, { label: L.chartGrowth, base: 0, tick: (v, st) => pct(v, tickDec(st)), tip: v => pct(v, 1) });
+  const ddRows = rows.map((r, i) => ({ d: r.d }));
+  S.forEach(s => drawdownOf(rows, s.key).forEach((v, i) => ddRows[i][s.key] = v));
+  legend("legend-dd", S);
+  lineChart("chart-dd", ddRows, S, { label: L.chartDd, zeroTop: true, base: 0, tick: (v, st) => pct(v, tickDec(st), false), tip: v => pct(v, 1, false) });
+
+  el("cmp").innerHTML = `<tr><th></th><th>${L.thReturn}</th><th>${L.thMaxDd}</th><th>${L.thExcess}</th><th>${L.thRatio}</th></tr>
+    <tr><td>Binsho</td><td>${pct(k.twr)}</td><td>${pct(k.max_dd, 1, false)}</td><td>–</td><td>–</td></tr>` +
+    ["msci_world", "sp500"].map(key => `<tr><td>${shortName(key)}<sup>${noteMark(key)}</sup></td><td>${pct(b[key].twr)}</td><td>${pct(b[key].max_dd, 1, false)}</td>
+      <td>${pct(b[key].excess)}</td><td>${num(b[key].dd_ratio)}</td></tr>`).join("");
+  // full fund names with ISIN as a footnote (fixed here, not from metrics.json), short names in the table
+  el("cmp-note").innerHTML = ["msci_world", "sp500"].map(key => `<sup>${noteMark(key)}</sup> ${FUND_NOTE[key]}`).join("<br>");
+}
+
+// ---- apply settings ----
+function applyText() {
+  const L = t();
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(n => n.innerHTML = L[n.dataset.i18n]);
+  renderOos();
+  el("tiles") && el("tiles").setAttribute("aria-label", L.keyFigures);
+  el("a11y").setAttribute("aria-label", L.toolbar);
+  el("lang-de").setAttribute("aria-pressed", lang === "de"); el("lang-de").title = L.langDe;
+  el("lang-en").setAttribute("aria-pressed", lang === "en"); el("lang-en").title = L.langEn;
+  el("fs-dn").setAttribute("aria-label", L.smaller); el("fs-dn").title = L.smaller;
+  el("fs-up").setAttribute("aria-label", L.larger); el("fs-up").title = L.larger;
+  applyTheme();
+  const err = document.querySelector(".err"); if (err) err.textContent = L.noData;
+  if (data) render(data); else renderTiles(null);
+}
+function applyFs() {
+  el("root").style.setProperty("--fs", FS[fsIdx]);
+  el("fs-dn").disabled = fsIdx === 0;
+  el("fs-up").disabled = fsIdx === FS.length - 1;
+  fitTiles();
+  redrawCharts();
+}
+function applyTheme() {
+  el("root").dataset.theme = theme;
+  const L = t(), label = theme === "dark" ? L.toLight : L.toDark;
+  el("theme").textContent = theme === "dark" ? "☀" : "☾";
+  el("theme").setAttribute("aria-label", label); el("theme").title = label;
+}
+
+el("lang-de").addEventListener("click", () => { lang = "de"; store.set("lang", lang); applyText(); });
+el("lang-en").addEventListener("click", () => { lang = "en"; store.set("lang", lang); applyText(); });
+el("fs-dn").addEventListener("click", () => { if (fsIdx > 0) { fsIdx--; store.set("fs", fsIdx); applyFs(); } });
+el("fs-up").addEventListener("click", () => { if (fsIdx < FS.length - 1) { fsIdx++; store.set("fs", fsIdx); applyFs(); } });
+el("theme").addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; store.set("theme", theme); applyTheme(); });
+if (sysDark && sysDark.addEventListener) sysDark.addEventListener("change", e => { if (!store.get("theme")) { theme = e.matches ? "dark" : "light"; applyTheme(); } });
+
+applyFs();
+applyText();
+
+fetch("metrics.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(m => { data = m; render(m); })
+  .catch(() => { el("tiles").outerHTML = `<p class="err">${t().noData}</p>`; });
+</script>
+<script data-goatcounter="https://binsho.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

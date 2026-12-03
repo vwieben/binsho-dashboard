@@ -1,142 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noai, noimageai">
 <title>KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
-<meta name="description" content="Verifikation vor Implementierung: Praxisversuch und Arbeitsprobe von Volker Wieben. Messwerte aus dem Simulationsbetrieb, kein Finanzprodukt.">
+<meta name="description" content="Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage. Projektstudie von Volker Wieben.">
+<link rel="stylesheet" href="site.css">
 <style>
-  .viz-root {
-    --fs: 1;
-    color-scheme: light;
-    --surface-0: #f4f3ef; --surface-1: #fcfcfb;
-    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #706e69;
-    --grid: #e1e0d9; --border: #e1e0d9;
-    --series-1: #2a78d6; --series-2: #eb6834; --series-3: #05a070;
-    --good: #006300; --bad: #b3261e;
-    --kpi-neutral: #33322f;
+  /* study only: section numbers, question, tables, figures and diagrams, end note */
+  article h2 { scroll-margin-top: 16px; }
+  article h2 .nr { display: inline-block; min-width: 1.6em; color: var(--text-muted); }
+  article p.question { font-size: calc(17px * var(--fs)); line-height: 1.5; font-weight: 600; color: var(--text-primary); margin: 4px 0 14px; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 16px; }
+  article table { border-top: 1.5px solid var(--text-primary); border-bottom: 1.5px solid var(--text-primary); }
+  article th { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--text-primary); }
+  article td { vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--grid); color: var(--text-secondary); }
+  article tr:last-child td { border-bottom: 0; }
+  article .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+
+  figure { margin: 20px 0 22px; }
+  figure .fig { overflow-x: auto; }
+  figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+  figcaption { margin-top: 8px; }
+  @media (min-width: 761px) {
+    figure.side { float: right; width: 250px; margin: 6px 0 12px 28px; }
+    .clear { clear: both; }
   }
-  .viz-root[data-theme="dark"] {
-    color-scheme: dark;
-    --surface-0: #121211; --surface-1: #1a1a19;
-    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
-    --grid: #2c2c2a; --border: #2c2c2a;
-    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
-    --good: #0ca30c; --bad: #e66767;
-    --kpi-neutral: #dcdbd5;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; }
-  .viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
-    font: calc(15px * var(--fs))/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 48px; }
-  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 32px; }
-  header .side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 16px; }
-  @media (max-width: 760px) {
-    header { grid-template-columns: minmax(0, 1fr); }
-    header .side { align-items: flex-start; }
-  }
-  header h1, header p.teaser { text-wrap: balance; }
-  .a11y { display: flex; gap: 8px; flex-wrap: wrap; }
-  .a11y .grp { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
-  .a11y button { font: inherit; font-size: calc(13px * var(--fs)); color: var(--text-primary); background: transparent; border: 0;
-    min-width: 36px; min-height: 34px; padding: 4px 10px; cursor: pointer; }
-  .a11y .grp button + button { border-left: 1px solid var(--border); }
-  .a11y button[aria-pressed="true"] { background: var(--series-1); color: #fff; }
-  .a11y button:disabled { color: var(--text-muted); cursor: default; }
-  .a11y button:focus-visible { outline: 2px solid var(--series-1); outline-offset: -2px; }
-  header h1 { font-size: calc(26px * var(--fs)); margin: 0 0 4px; letter-spacing: -0.01em; }
-  header p { margin: 0; color: var(--text-secondary); }
-  header p.teaser { font-size: calc(16px * var(--fs)); margin-bottom: 8px; }
-  .dl { display: inline-flex; align-items: center; gap: 14px; padding: 14px 22px 14px 18px;
-    border: 1.5px solid var(--series-1); border-radius: 12px; background: var(--surface-1); color: var(--text-primary);
-    text-decoration: none; font-size: calc(15px * var(--fs)); line-height: 1.3; white-space: nowrap; }
-  .dl:hover { background: var(--series-1); color: #fff; }
-  .dl:hover small, .dl:hover svg { color: inherit; }
-  .dl:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-  .dl svg { flex: none; width: 26px; height: 26px; color: var(--series-1); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .dl b { display: block; font-weight: 600; }
-  .dl small { display: block; margin-top: 2px; font-size: calc(13px * var(--fs)); color: var(--text-muted); }
-  .measured { margin: 32px 0 0; }
-  .measured h2 { font-size: calc(20px * var(--fs)); margin: 0 0 6px; }
-  .measured p { margin: 0 0 8px; color: var(--text-secondary); font-size: calc(13px * var(--fs)); }
-  .measured .meta { margin-top: 4px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; color: var(--text-secondary); font-size: calc(13px * var(--fs)); }
-  .meta:empty::before { content: "\00a0"; }  /* keep one line reserved until the data arrives */
-  /* KPI tiles: equal columns (6, 3, 2 or 1, set by fitTiles()), three fixed rows per tile */
-  .tiles { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
-  .tile { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left;
-    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-  .tile > div { width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .label { font-size: calc(0.8rem * var(--fs)); line-height: 1.3; height: 1.3em; color: var(--text-secondary); }
-  .tile .value { font-size: calc(1.8rem * var(--fs)); line-height: 1.2; height: 1.2em; margin-top: 6px; font-weight: 600;
-    font-variant-numeric: proportional-nums; color: var(--kpi-neutral); }  /* large standalone figures: proportional digits */
-  .tile .ctx { font-size: calc(0.75rem * var(--fs)); line-height: 1.3; height: 1.3em; margin-top: 6px; color: var(--text-muted);
-    font-variant-numeric: tabular-nums; }
-  .tile .value.none { color: var(--text-muted); font-weight: 400; }
-  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 8px; margin-bottom: 16px; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
-  .pair .card { margin-bottom: 0; display: flex; flex-direction: column; min-width: 0; }
-  .pair .legend { margin-top: auto; }
-  @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }
-  /* side by side: the cards share row heights (subgrid: title, description, legend, chart), so legend
-     and chart start at the same height even when one description wraps to more lines than the other */
-  @media (min-width: 761px) { @supports (grid-template-rows: subgrid) {
-    .pair { row-gap: 0; }
-    .pair .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-    .pair .legend { margin-top: 0; align-self: end; }
-  } }
-  .stale { color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; }
-  .card h2 { font-size: calc(15px * var(--fs)); margin: 0 0 2px; }
-  .card .desc { font-size: calc(12px * var(--fs)); color: var(--text-secondary); margin: 0 0 1.5em; }  /* one line of air before the legend */
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: calc(12px * var(--fs)); color: var(--text-secondary); margin-bottom: 6px; }
-  .legend span::before { content: ""; display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--c); }
-  .chart { position: relative; }
-  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .chart text { fill: var(--text-muted); font-size: calc(11px * var(--fs)); font-variant-numeric: tabular-nums; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 10px; font-size: calc(12px * var(--fs)); box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
-  .tip b { display: block; margin-bottom: 2px; }
-  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
-  table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs)); font-variant-numeric: tabular-nums; }
-  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
-  th:first-child, td:first-child { text-align: left; }
-  td:not(:first-child) { white-space: nowrap; }
-  th { color: var(--text-secondary); font-weight: 600; }
-  .table-wrap { overflow-x: auto; }
-  .note { font-size: calc(12px * var(--fs)); color: var(--text-muted); margin: 8px 0 8px; }
-  @media (max-width: 480px) {
-    table { font-size: calc(12px * var(--fs)); }
-    th, td { padding: 6px 3px; }
-    .card.cmp { padding-left: 10px; padding-right: 10px; }
-  }
-  .method { padding-bottom: 4px; }
-  .method .notes { font-size: calc(13px * var(--fs)); color: var(--text-secondary); }
-  .method .notes > p { margin: 6px 0 4px; }
-  .method .notes h3 { font-size: calc(13px * var(--fs)); color: var(--text-primary); margin: 14px 0 4px; }
-  .method .notes h3:first-child { margin-top: 10px; }
-  .method .notes ul { margin: 0 0 6px; padding-left: 20px; }
-  .method .notes li { margin: 4px 0; }
-  .method .notes li ul { margin: 4px 0 0; }
-  .method .notes b { color: var(--text-primary); }
-  .legal p { font-size: calc(13px * var(--fs)); color: var(--text-secondary); margin: 0 0 8px; }
-  footer { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border);
-    font-size: calc(12px * var(--fs)); color: var(--text-muted); }
-  footer a { color: var(--text-secondary); text-decoration: none; }
-  footer a:hover { text-decoration: none; }
-  footer a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-  .err { padding: 16px; border: 1px solid var(--bad); border-radius: 10px; color: var(--bad); }
+  @media (max-width: 760px) { figure.side svg { max-width: 260px; } }
+
+  /* diagrams: drawn with the page colours, so they follow light and dark mode */
+  .dg { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .dg .box { fill: var(--surface-1); stroke: var(--text-primary); stroke-width: 1.2; }
+  .dg .box.dash { stroke-dasharray: 4 3; }
+  .dg .frame { fill: none; stroke: var(--text-primary); stroke-width: 1.2; }
+  .dg text { fill: var(--text-primary); font-size: 12px; }
+  .dg text.b { font-weight: 600; }
+  .dg text.small { fill: var(--text-muted); font-size: 11px; }
+  .dg .edge { fill: none; stroke: var(--text-primary); stroke-width: 1.2; marker-end: url(#arr); }
+  .dg .edge.muted { stroke: var(--text-muted); marker-end: url(#arr-muted); }
+  .dg .lbl-bg { fill: var(--label); }
+  .dg .lbl { font-size: 11px; }
+  .marker-fill { fill: var(--text-primary); }
+  .marker-fill-muted { fill: var(--text-muted); }
+
+  article p.endnote { font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-muted); margin: 28px 0 0; padding-top: 12px; border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
 <div class="viz-root" id="root">
+<!-- arrowheads shared by all diagrams -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="marker-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+    <linearGradient id="skala" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="marker-fill-muted" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
 <main>
   <header>
-    <div class="intro">
+    <div>
       <h1 data-i18n="h1"></h1>
       <p class="teaser" data-i18n="teaser"></p>
-      <p class="lead" data-i18n="lead"></p>
+      <p class="byline" data-i18n="byline"></p>
     </div>
     <div class="side">
       <div class="a11y" role="toolbar" id="a11y">
@@ -152,54 +78,210 @@
           <button type="button" id="theme"></button>
         </div>
       </div>
-      <a class="dl" href="2026-10-Volker-Wieben-KI-gestuetzte-Entwicklung-regelbasierte-Softwareplattform.pdf" download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
-        <span><b data-i18n="pdf"></b><small data-i18n="pdfMeta"></small></span>
+      <a class="switch" href="dashboard.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span><b data-i18n="switch"></b><small data-i18n="switchMeta"></small></span>
       </a>
     </div>
   </header>
 
-  <section class="measured">
-    <h2 data-i18n="measured"></h2>
-    <p data-i18n="measuredText"></p>
-    <p id="m-oos"></p>
-    <div class="meta" id="meta"></div>
-  </section>
+  <!-- ============================== Deutsch ============================== -->
+  <article lang="de" data-lang="de">
+    <h2 id="fragestellung"><span class="nr">1</span>Fragestellung und Prüfrahmen</h2>
+    <p class="question">Wie belastbar sind Ergebnisse, die in der Zusammenarbeit mit aktuellen Large Language Models (LLMs) entstehen?</p>
+    <p>Viele Aufgaben, die einem LLM im Chat gestellt werden, liefern Antworten, die zunächst belastbar wirken. Ob sie halten, zeigt sich erst bei gezielter Prüfung. Bis dahin bleiben Halluzinationen, also plausibel formulierte, aber erfundene Inhalte, verborgen. Die erste methodische Entscheidung betraf daher den Prüfrahmen, nicht die Aufgabe. Gewählt wurde Softwareentwicklung, weil Quellcode falsifizierbar ist: Eine falsche Antwort bricht dort schnell und ohne gezielte Suche. Ein erfundener Variablenname wird bereits im Editor markiert oder scheitert spätestens bei der Ausführung.</p>
+    <p>Daraus ergibt sich eine Staffel von Prüfinstanzen. Jede erfasst eine Fehlerklasse, die der vorigen verborgen bleibt.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Prüfinstanz</th><th>erfasst</th><th>Aufwand</th></tr></thead>
+      <tbody>
+        <tr><td>Parser und statische Analyse im Editor</td><td>Syntaxfehler, undefinierte Namen, fehlende Importe</td><td>keiner</td></tr>
+        <tr><td>Ausführung in Entwicklungsumgebung</td><td>Laufzeitfehler in ausgeführten Pfaden</td><td>keiner</td></tr>
+        <tr><td>Schnittstelle</td><td>erfundene Parameter, falsche Signaturen</td><td>keiner</td></tr>
+        <tr><td>Äquivalenztest</td><td>lauffähiger Code mit abweichendem Entscheidungsverhalten</td><td>einmalige Eigenentwicklung</td></tr>
+        <tr><td>Messung gegen Marktdaten</td><td>lauffähige Ideen ohne Nutzen</td><td>einmalige Eigenentwicklung</td></tr>
+        <tr><td>Simulationsbetrieb</td><td>Fehler im Zusammenspiel aller Komponenten unter Live-Bedingungen</td><td>laufender Betrieb</td></tr>
+      </tbody>
+    </table></div>
+    <p>Die ersten drei Instanzen prüfen ohne Zusatzaufwand, jedoch nur die Lauffähigkeit. Eine Restlücke bleibt: Selten durchlaufene Pfade wie Fehlerbehandlung und Abbruch werden erst ausgeführt, wenn der Fall eintritt und mussten gezielt geprüft werden. Äquivalenztest und Messung wurden eigens entwickelt; sie bilden den eigentlichen Ertrag des Projekts. Übergeordnet prüft der Simulationsbetrieb das Gesamtsystem unter Live-Bedingungen (Abschnitt 4).</p>
+    <p>Als Domäne dient die regelbasierte Kapitalanlage: Auswertung von Marktdaten und die Ableitung von Kauf- und Verkaufsentscheidungen. Sie ist hinreichend komplex und liefert objektiv messbare Ergebnisse: Jede Entscheidung des Systems lässt sich an historischen Marktdaten nachträglich nach Rendite und Risiko bewerten.</p>
 
-  <noscript><p class="err">Bitte JavaScript aktivieren. · Please enable JavaScript.</p></noscript>
-  <section class="tiles" id="tiles" aria-busy="true"></section>
+    <h2 id="versuchsaufbau"><span class="nr">2</span>Versuchsaufbau</h2>
+    <p>In der ersten Projektphase prüften drei LLMs unterschiedlicher Anbieter wechselseitig ihre Ergebnisse. Modelle unterschiedlicher Herkunft machen teilweise unterschiedliche Fehler. Ein Fehler, den zwei von drei Modellen nicht teilen, wird sichtbar. Die Annahme gilt nur eingeschränkt, da LLMs auf ähnlichen Daten trainiert sind und korreliert irren können. Diesen Fall fangen die nachgelagerten Prüfinstanzen ab. Die methodische Frage lautete damit nicht, ob ein Modell irrt, sondern wie bei Widerspruch oder Zweifel entschieden wird.</p>
+    <figure>
+      <div class="fig" data-fig="1"></div>
+      <figcaption><b>Abb. 1: Regelkreis der ersten Projektphase.</b> Innerhalb des Kreises greift der Autor über die Rückfrage ein. Referenzstand und Abnahmekriterien legt er außerhalb des Kreises fest; auf ihrer Grundlage entscheidet er über Implementierung oder Zurückweisung.</figcaption>
+    </figure>
+    <p>Widersprüche und Zweifel an einer Antwort wurden durch gezielte Rückfragen geklärt, nicht durch Autorität. Ein Modell, das eine Begründung liefern muss, legt offen, worauf seine Antwort beruht. Die Rückfragen formulierte der Autor und steuerte damit die Richtung.</p>
+    <p>Als weiteres Werkzeug wurde im Projektverlauf das Prompt-Engineering angelernt, die gezielte Formulierung von Aufträgen an das Modell. Ein belastbarer Auftrag legt Kontext, Randbedingungen und Abnahmekriterien vor der Bearbeitung fest. Er benennt, was innerhalb dieses Rahmens zu erarbeiten ist, und ebenso ausdrücklich, was nicht zu erarbeiten ist.</p>
 
-  <div class="pair">
-  <section class="card">
-    <h2 data-i18n="growth"></h2>
-    <p class="desc" data-i18n="growthDesc"></p>
-    <div class="legend" id="legend-idx"></div>
-    <div class="chart" id="chart-idx"></div>
-  </section>
+    <h2 id="referenzstand"><span class="nr">3</span>Design-Freeze und Referenzstand</h2>
+    <p>Zu Projektbeginn stand eine einzelne Datei: API-Anbindung, Handelslogik und Konfiguration in einem Dokument, ohne Tests. Innerhalb weniger Tage folgten neun Neuschriften der gesamten Datei.</p>
+    <p>Nach Stabilisierung der fokussierten Trendfolge-Strategie wurde der Stand eingefroren. Sie hält eine Position, solange der Trend intakt ist und wechselt bei einem Trendbruch vollständig zurück in Liquidität. Maßgeblich für den Freeze war nicht, dass sie optimal war, sondern dass sie belastbar gemessen war.</p>
+    <p>Der Design-Freeze legte fest, wogegen künftig gemessen wird. Verglichen wird anhand von Jahresrendite und maximalem Drawdown, also dem größten Rückgang vom Höchststand. Da beide Kennzahlen vom Basiswert unabhängig sind, dient der Referenzstand auch als Maßstab für Ansätze in anderen Anlageklassen. Daraus folgte die Regel für den weiteren Projektverlauf: Jede Idee, die den Referenzstand nicht übertrifft, wird zurückgewiesen, unabhängig vom investierten Aufwand.</p>
+    <figure>
+      <div class="fig" data-fig="2"></div>
+      <figcaption><b>Abb. 2: Entscheidungstor.</b> Der Regelfall ist die Zurückweisung.</figcaption>
+    </figure>
+    <p>Eine feste Referenz entzieht Entscheidungen der Einzelfallverhandlung nach Aufwand oder Präferenz. Sie adressiert das Kernrisiko KI-gestützter Entwicklung: Ein LLM liefert auf Anforderung jederzeit eine weitere Variante und ohne Abbruchkriterium entsteht Aktivität ohne Fortschritt.</p>
 
-  <section class="card">
-    <h2 data-i18n="drawdown"></h2>
-    <p class="desc" data-i18n="drawdownDesc"></p>
-    <div class="legend" id="legend-dd"></div>
-    <div class="chart" id="chart-dd"></div>
-  </section>
-  </div>
+    <h2 id="umstrukturierung"><span class="nr">4</span>Umstrukturierung: Werkzeugwechsel und Äquivalenztest</h2>
+    <p>Im Chat sieht ein Modell nur die eingefügten Code-Ausschnitte, die Übertragung zwischen Chat, Editor und der interaktiven Entwicklungsumgebung bleibt Aufgabe des Autors. Ab diesem Umfang war die Codebasis nicht mehr beherrschbar, der chatbasierte Aufbau kam an seine Grenzen. Folgerichtig war hier eine Umstrukturierung von der Einzeldatei zu einem modularisierten Aufbau notwendig. Die Entwicklung wechselte daher auf ein agentenbasiertes Werkzeug (Anthropic Claude Code), das mit Zugriff auf das gesamte Repository Dateien liest, ausführt und Ergebnisse selbst prüft.</p>
+    <p>Nach Beobachtung des Autors beschleunigte der Wechsel die Entwicklung erheblich; quantifiziert wurde dies nicht. Zugleich verschob sich die Rolle des Autors von der Integration einzelner Codeabschnitte zur Vorgabe von Kriterien und zur Abnahme von Ergebnissen. Für die Ausgangsfrage ist das ein eigener Befund: Die tragbare Arbeitslast hängt nicht allein vom Modell ab, sondern ebenso von der Werkzeugklasse, über die es eingebunden ist.</p>
+    <p>Insgesamt durchlief die Codebasis drei Strukturstufen. Aus der Einzeldatei wurde zunächst ein modularer Monolith: weiterhin eine einzige Anwendung, intern nach Aufgabenbereichen in Module zerlegt, aber auf genau ein Vorhaben zugeschnitten. Daraus entstand das Framework, dessen Kern vom konkreten Vorhaben gelöst ist; eine Strategie ist dort nur noch ein austauschbares Profil. Der Bruch zwischen beiden Stufen liegt nicht in der Zahl der Module, sondern darin, wofür der Code gilt: Der Monolith ordnet ein einzelnes Programm, das Framework macht seinen Kern für weitere Vorhaben wiederverwendbar.</p>
+    <figure>
+      <div class="fig" data-fig="3"></div>
+      <figcaption><b>Abb. 3: Drei Strukturstufen der Codebasis.</b> Stufe 1 und 2 unterscheiden sich in der inneren Ordnung, nicht im Geltungsbereich: Beide umfasst derselbe äußere Rahmen, also ein Vorhaben. In Stufe 3 entfällt dieser Rahmen; aus dem gemeinsamen Kern gehen die Profile hervor.</figcaption>
+    </figure>
+    <p>Um auszuschließen, dass bei diesen Umstrukturierungen Verhalten verloren ging, standen modellgestütztes Code-Review, eine Testsammlung mit Sollwerten und der vollständige Abgleich der Entscheidungsfolge gegen den Referenzstand zur Wahl. Kriterium war Robustheit gegenüber Unaufmerksamkeit bei vertretbarem Pflegeaufwand: Ein Review findet keine unerwarteten Fehler, eine Testsammlung verlangt für jede neue Regel neue Sollwerte.</p>
+    <p>Entschieden wurde für den Äquivalenztest. Die umstrukturierte Logik muss über den gesamten Zeitraum exakt dieselbe Entscheidungsfolge erzeugen wie die Referenz, bei null zulässigen Abweichungen. Der Test selbst liefert eine einzelne Kennzahl und läuft ohne Netzwerk, Konto oder Zugangsdaten. Er fungiert seither als Freigabetor: Bei Abweichung geht nichts in Betrieb, jedes fixierte Vorhaben besitzt einen eigenen Sperrtest und gewollte Verhaltensänderungen erfordern eine neue Versionskennung und eine neue Prüfung.</p>
+    <p>Übergeordnet steht der Simulationsbetrieb: Das System läuft mit Live-Marktdaten und simulierten Aufträgen, ohne Kapitaleinsatz. Der Äquivalenztest sichert das Verhalten gegen die Historie ab, der Simulationsbetrieb das Zusammenspiel aller Komponenten unter realen Bedingungen. Dort wurde die umgesetzte Strategie im laufenden Betrieb geprüft.</p>
 
-  <section class="card cmp">
-    <h2 data-i18n="comparison"></h2>
-    <div class="table-wrap"><table id="cmp"></table></div>
-    <p class="note" id="cmp-note"></p>
-  </section>
+    <h2 id="architektur"><span class="nr">5</span>Systemarchitektur</h2>
+    <figure class="side">
+      <div class="fig" data-fig="4"></div>
+      <figcaption><b>Abb. 4: Schichtenmodell.</b> Abbruch- und Ausführungspfad sind gleichrangig ausgelegt.</figcaption>
+    </figure>
+    <p>Das Framework trennt drei Abstraktionen (Abb. 4): Der Marktzugang kapselt alles Anlageklassenspezifische wie Datenabruf, Auftragsweg und Gebührenmodell; die Entscheidungslogik ist austauschbar; das Profil verbindet beide mit Risiko- und Betriebsvorgaben. Ein weiteres Vorhaben braucht damit nur ein neues Profil, der gemeinsame Kern bleibt unberührt.</p>
+    <p>Die Aggregation der Kursdaten liegt in einem einzigen Modul, das Prüfumgebung, Laufzeit und Statusabfrage gemeinsam nutzen. Eine Prüfumgebung, die anders rechnet als der Betrieb, misst nur sich selbst.</p>
+    <p>Der prüfende, begrenzende und protokollierende Anteil des Systems ist größer als der entscheidende. Schutzfunktionen greifen nur in Ausnahmezuständen, da jeder Eingriff im Normalbetrieb den Äquivalenztest entwerten würde. Getestet wird daher das Auslösen im Ernstfall ebenso wie die Ruhe im Regelfall. Die Alarmierung ist redundant: Ein unabhängiger externer Dienst erwartet regelmäßige Lebenszeichen, denn bei einem Prozessausfall kann sich das System nicht mehr selbst melden.</p>
 
-  <section class="card method">
-    <h2 data-i18n="method"></h2>
-    <div class="notes" data-i18n="notes"></div>
-  </section>
+    <h2 id="muster" class="clear"><span class="nr">6</span>Das Muster über alle Messreihen</h2>
+    <p>Nachträglich nach Fragestellung klassifiziert, zerfallen alle Prüfungen in zwei Klassen mit gegensätzlicher Bilanz. Als tragend gilt ein Ansatz, der den Referenzstand nach Kosten und Steuern bei Jahresrendite und maximalem Drawdown übertrifft. Die Messzeiträume reichen je nach Datenverfügbarkeit bis 1972 zurück.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Fragestellung</th><th>geprüfte Ansätze</th><th class="num">tragende Ergebnisse</th></tr></thead>
+      <tbody>
+        <tr><td>Wann handeln? (berechnetes Handelssignal)</td><td>19 über elf Anlageklassen</td><td class="num">0</td></tr>
+        <tr><td>Wie viel, wie halten? (Zusammensetzung, Gewichtung, Haltedauer)</td><td>13 zur Depotzusammensetzung</td><td class="num">8</td></tr>
+      </tbody>
+    </table></div>
+    <p>Die Klassifikation wurde nach Abschluss der Messungen gebildet, nicht vorab festgelegt. Das Muster ist daher als Beobachtung zu lesen, nicht als geprüfte Hypothese. Der Referenzstand selbst entstand vor dieser Zählung und ist nicht Teil der 19 Signalansätze.</p>
+    <p>Dass acht Ansätze tragen und dennoch keine neue Referenz entstand, hat einen einfachen Grund: Das Entscheidungstor aus Abschnitt 3 gilt für die Handelslogik. Die tragenden Ergebnisse betreffen dagegen die Zusammensetzung des Depots; vier davon sind dort heute umgesetzt.</p>
+    <p>Die Ursache des Musters ist systematisch. Untersucht wurde unter den steuerlichen Rahmenbedingungen für Privatpersonen in Deutschland, in denen zwei Regeln gegeneinander wirken:</p>
+    <ol>
+      <li>Für einen Teil der Anlageklassen sind Gewinne nach einer Mindesthaltedauer steuerfrei, was Halten begünstigt.</li>
+      <li>Für andere wird jede Realisierung besteuert, ohne Haltefrist und ohne Stundung.</li>
+    </ol>
+    <p>Daraus folgt die Asymmetrie: Ein Signal-Edge erfordert Transaktionen, Transaktionen erfordern Realisierung und Realisierung kostet unter diesen Bedingungen mehr, als ein realistischer Edge einbringt. Strukturelle Änderungen verursachen dagegen kaum Kosten, da sie selten oder nie handeln. Die Rahmenbedingung wirkt damit als Selektionsmechanismus für den Lösungsraum, bevor Code entsteht, nicht als Abzug am Ende der Rechnung.</p>
+    <p>Praktisch erübrigten neunzehn erfolglose Signalsuchen eine ganze Klasse weiterer Optimierungsversuche.</p>
 
-  <div class="legal">
-    <p data-i18n="isText"></p>
-    <p data-i18n="isNotText"></p>
-  </div>
+    <h2 id="ablehnungen"><span class="nr">7</span>Zwei Ablehnungen im Detail</h2>
+    <p><b>Entfernung einer hergeleiteten Schutzfunktion.</b> Im Rahmen der Vorbereitung auf den Echtbetrieb war eine harte Verlustbremse implementiert. Ungewöhnlich hohe Verluste deuten auf einen Fehler oder ein unvorhergesehenes Ereignis hin. Die ausgelöste Bremse sperrt Neueinstiege bis zur manuellen Freigabe nach erfolgreicher Fehlersuche und -behebung.</p>
+    <p>Für eine Schutzfunktion gilt das Kriterium aus Abschnitt 5: Ruhe im Regelfall, Auslösen im Ausnahmefall. Daran gemessen fiel sie wider Erwarten aus drei Gründen durch:</p>
+    <ol>
+      <li>„Ungewöhnlich“ ist nicht bestimmbar: Auf simulierten Ersatzpfaden lag der größte historische Rückgang in der günstigen Hälfte der Verteilung, nicht an ihrem Rand. Jede Schwelle wäre eine Wette auf den nächsten Marktzyklus.</li>
+      <li>Die Bremse greift nie als Erste: Technische Fehler erkennt ein Abgleich zwischen geplantem und realem Zustand binnen Tagen, die Bremse nach Monaten oder nie.</li>
+      <li>Sie ist nicht kostenlos: Ein Fehlalarm, der nicht rasch quittiert wird, hält das System während der möglichen schnellen Erholung fest.</li>
+    </ol>
+    <p>Exklusiven Nutzen hat sie nur, wenn die Strategie still ihre Wirkung verliert, dann aber erst nach Jahren; eine regelmäßige manuelle Durchsicht leistet das früher. Die Messung empfiehlt als Ersatz einen Soll-Ist-Abgleich: Die eingefrorene Logik läuft als Schattenrechnung mit und jede Abweichung zwischen geplantem und realem Zustand löst einen Alarm aus, ohne in den Handel einzugreifen.</p>
+    <p><b>Verzicht auf die Walk-Forward-Analyse beim Referenzstand.</b> Die strengste Prüfung auf Overfitting, also Überanpassung an historische Daten, wählt die Parameter auf einem Zeitfenster und bewertet sie nur auf dem folgenden, ungesehenen. Ausgerechnet beim Referenzstand ließ sie sich nicht anwenden: Seine Haltedauer ist die längste im Projekt, über mehrere Jahre lagen nur etwa zehn Signale vor und je Fenster bliebe davon eine Handvoll, so aussagekräftig wie eine Münze nach drei Würfen. Geprüft wird dort stattdessen ein Raster benachbarter Einstellungen über einen langen Zeitraum: Robust ist, was über den gesamten Bereich stabil bleibt, während ein Spitzenwert inmitten schwacher Nachbarn als Warnsignal gilt. Wo die Datenbasis es trägt, bleibt die Walk-Forward-Analyse das Mittel der Wahl.</p>
+    <figure>
+      <div class="fig" data-fig="5"></div>
+      <figcaption><b>Abb. 5: Zufallsfund oder Plateau?</b> Schematisch, keine Messwerte. Jedes Feld ist eine Kombination aus der Länge des gleitenden Durchschnitts und der Breite des Bandes um ihn; je dunkler, desto höher die Rendite je Einheit Rückgang (MAR) im Backtest. Links ein Spitzenwert inmitten schwacher Nachbarn: vermutlich Überanpassung. Rechts ein breiter, stabiler Bereich: robust, auch wenn der Bestwert niedriger liegt.</figcaption>
+    </figure>
+
+    <h2 id="ergebnis"><span class="nr">8</span>Ergebnis und Übertragbarkeit</h2>
+    <p>Die Ausgangsfrage ist durch einen Existenznachweis beantwortet: ein lauffähiges und geprüftes System, erstellt ohne Vorerfahrung in Python, in der Arbeit mit Programmierschnittstellen oder in der Versionsverwaltung. Das Modell ersetzte die fehlende Programmiererfahrung, nicht das Urteil. Dieses kam aus der Prüfpraxis der Ingenieursarbeit: Referenzstand, Abnahmekriterien, Freigabetor. Ohne sie entsteht mit denselben Werkzeugen lauffähiger Code, der nichts belegt.</p>
+    <p class="endnote">Dieses Dokument beschreibt ein methodisches Vorgehen anhand eines privaten Entwicklungsprojekts. Es enthält keine Empfehlung, keine Anleitung zur Nachbildung und keine Aussage über finanzielle Ergebnisse.</p>
+  </article>
+
+  <!-- ============================== English ============================== -->
+  <article lang="en" data-lang="en" hidden>
+    <h2 id="question"><span class="nr">1</span>Research question and test framework</h2>
+    <p class="question">How reliable are results produced in collaboration with current large language models (LLMs)?</p>
+    <p>Many tasks put to an LLM in a chat produce answers that seem reliable at first. Whether they hold up only becomes clear under targeted testing. Until then, hallucinations, that is plausibly worded but invented content, remain hidden. The first methodological decision therefore concerned the test framework, not the task. Software development was chosen because source code is falsifiable: a wrong answer breaks quickly there, without any targeted search. An invented variable name is already flagged in the editor or fails at the latest when the code runs.</p>
+    <p>This results in a sequence of test stages. Each one catches a class of errors that remains hidden from the previous one.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Test stage</th><th>catches</th><th>Effort</th></tr></thead>
+      <tbody>
+        <tr><td>Parser and static analysis in the editor</td><td>syntax errors, undefined names, missing imports</td><td>none</td></tr>
+        <tr><td>Execution in the development environment</td><td>runtime errors in executed paths</td><td>none</td></tr>
+        <tr><td>Interface</td><td>invented parameters, wrong signatures</td><td>none</td></tr>
+        <tr><td>Equivalence test</td><td>runnable code with deviating decision behaviour</td><td>one-off in-house development</td></tr>
+        <tr><td>Measurement against market data</td><td>runnable ideas without benefit</td><td>one-off in-house development</td></tr>
+        <tr><td>Simulated operation</td><td>errors in the interaction of all components under live conditions</td><td>ongoing operation</td></tr>
+      </tbody>
+    </table></div>
+    <p>The first three stages test without additional effort, but only whether the code runs. A residual gap remains: rarely executed paths such as error handling and aborts only run when the case occurs and had to be tested specifically. The equivalence test and the measurement were developed for this purpose; they are the actual yield of the project. Above them, simulated operation tests the overall system under live conditions (section 4).</p>
+    <p>The domain is rule-based investing: evaluating market data and deriving buy and sell decisions. It is sufficiently complex and delivers objectively measurable results: every decision of the system can be assessed afterwards against historical market data in terms of return and risk.</p>
+
+    <h2 id="setup"><span class="nr">2</span>Experimental setup</h2>
+    <p>In the first project phase, three LLMs from different providers cross-checked each other's results. Models of different origin partly make different mistakes. An error that two of three models do not share becomes visible. This assumption holds only to a limited extent, since LLMs are trained on similar data and can be wrong in correlated ways. The downstream test stages catch this case. The methodological question was therefore not whether a model is wrong, but how to decide in case of contradiction or doubt.</p>
+    <figure>
+      <div class="fig" data-fig="1"></div>
+      <figcaption><b>Fig. 1: Control loop of the first project phase.</b> Within the loop, the author intervenes through the follow-up question. He sets the reference version and acceptance criteria outside the loop; on that basis he decides between implementation and rejection.</figcaption>
+    </figure>
+    <p>Contradictions and doubts about an answer were resolved through targeted follow-up questions, not through authority. A model that has to give reasons discloses what its answer is based on. The author formulated the follow-up questions and thereby set the direction.</p>
+    <p>As a further tool, prompt engineering was learned during the project: the deliberate wording of tasks for the model. A reliable task defines context, constraints and acceptance criteria before the work starts. It states what is to be worked out within this frame and, just as explicitly, what is not.</p>
+
+    <h2 id="reference"><span class="nr">3</span>Design freeze and reference version</h2>
+    <p>At the start of the project there was a single file: API connection, trading logic and configuration in one document, without tests. Within a few days, the entire file was rewritten nine times.</p>
+    <p>Once the focused trend-following strategy had stabilised, its state was frozen. It holds a position as long as the trend is intact and switches completely back into cash when the trend breaks. What mattered for the freeze was not that it was optimal, but that it had been measured reliably.</p>
+    <p>The design freeze defined what all future work is measured against. The comparison uses annual return and maximum drawdown, that is the largest decline from a peak. Since both figures are independent of the underlying asset, the reference version also serves as the benchmark for approaches in other asset classes. This gave the rule for the rest of the project: every idea that does not beat the reference version is rejected, regardless of the effort invested.</p>
+    <figure>
+      <div class="fig" data-fig="2"></div>
+      <figcaption><b>Fig. 2: Decision gate.</b> Rejection is the normal case.</figcaption>
+    </figure>
+    <p>A fixed reference takes decisions out of case-by-case negotiation based on effort or preference. It addresses the core risk of AI-assisted development: on request, an LLM will always deliver another variant, and without a stopping criterion the result is activity without progress.</p>
+
+    <h2 id="restructuring"><span class="nr">4</span>Restructuring: change of tools and equivalence test</h2>
+    <p>In a chat, a model only sees the code excerpts pasted into it; transferring code between chat, editor and the interactive development environment remains the author's job. At this size the codebase was no longer manageable, and the chat-based setup reached its limits. A restructuring from the single file to a modular design was the logical consequence. Development therefore moved to an agent-based tool (Anthropic Claude Code), which, with access to the entire repository, reads files, runs them and checks its results itself.</p>
+    <p>In the author's observation, the switch accelerated development considerably; this was not quantified. At the same time, the author's role shifted from integrating individual code sections to setting criteria and accepting results. For the original question, this is a finding of its own: the workload that can be carried depends not only on the model, but equally on the class of tool through which it is used.</p>
+    <p>Overall, the codebase went through three structural stages. The single file first became a modular monolith: still a single application, split internally into modules by area of responsibility, but tailored to exactly one project. From this emerged the framework, whose core is detached from the specific project; a strategy there is merely an interchangeable profile. The break between the two stages lies not in the number of modules, but in what the code applies to: the monolith organises a single program, the framework makes its core reusable for further projects.</p>
+    <figure>
+      <div class="fig" data-fig="3"></div>
+      <figcaption><b>Fig. 3: Three structural stages of the codebase.</b> Stages 1 and 2 differ in their internal order, not in their scope: both are enclosed by the same outer frame, that is one project. In stage 3 this frame disappears; the profiles emerge from the shared core.</figcaption>
+    </figure>
+    <p>To rule out that behaviour was lost during these restructurings, the options were model-assisted code review, a test suite with expected values and a complete comparison of the decision sequence against the reference version. The criterion was robustness against inattention at a reasonable maintenance effort: a review does not find unexpected errors, and a test suite requires new expected values for every new rule.</p>
+    <p>The decision went to the equivalence test. Over the entire period, the restructured logic must produce exactly the same sequence of decisions as the reference, with zero permitted deviations. The test itself delivers a single figure and runs without network, account or credentials. Since then it has acted as a release gate: if there is a deviation, nothing goes into operation, every frozen project has its own lock test, and intended changes in behaviour require a new version identifier and a new test.</p>
+    <p>Above this sits simulated operation: the system runs with live market data and simulated orders, without capital at stake. The equivalence test secures the behaviour against history, simulated operation secures the interaction of all components under real conditions. This is where the implemented strategy was tested in ongoing operation.</p>
+
+    <h2 id="architecture"><span class="nr">5</span>System architecture</h2>
+    <figure class="side">
+      <div class="fig" data-fig="4"></div>
+      <figcaption><b>Fig. 4: Layer model.</b> The abort path and the execution path are designed as equals.</figcaption>
+    </figure>
+    <p>The framework separates three abstractions (Fig. 4): market access encapsulates everything specific to an asset class, such as data retrieval, order routing and fee model; the decision logic is interchangeable; the profile connects both with risk and operating rules. Another project therefore only needs a new profile, and the shared core remains untouched.</p>
+    <p>The aggregation of price data sits in a single module that the test environment, the runtime and the status query all use. A test environment that calculates differently from the live system only measures itself.</p>
+    <p>The part of the system that checks, limits and logs is larger than the part that decides. Protective functions only intervene in exceptional states, since any intervention in normal operation would invalidate the equivalence test. Both are therefore tested: triggering in an emergency and staying quiet in the normal case. Alerting is redundant: an independent external service expects regular signs of life, because if the process fails, the system can no longer report itself.</p>
+
+    <h2 id="pattern" class="clear"><span class="nr">6</span>The pattern across all measurement series</h2>
+    <p>Classified afterwards by research question, all tests fall into two classes with opposite results. An approach counts as viable if it beats the reference version after costs and taxes in both annual return and maximum drawdown. Depending on data availability, the measurement periods go back as far as 1972.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Question</th><th>approaches tested</th><th class="num">viable results</th></tr></thead>
+      <tbody>
+        <tr><td>When to act? (calculated trading signal)</td><td>19 across eleven asset classes</td><td class="num">0</td></tr>
+        <tr><td>How much, how to hold? (composition, weighting, holding period)</td><td>13 on portfolio composition</td><td class="num">8</td></tr>
+      </tbody>
+    </table></div>
+    <p>The classification was made after the measurements were completed, not defined in advance. The pattern should therefore be read as an observation, not as a tested hypothesis. The reference version itself was created before this count and is not one of the 19 signal approaches.</p>
+    <p>That eight approaches are viable and yet no new reference emerged has a simple reason: the decision gate from section 3 applies to the trading logic. The viable results, by contrast, concern the composition of the portfolio; four of them are implemented there today.</p>
+    <p>The cause of the pattern is systematic. The study was carried out under the tax framework for private individuals in Germany, in which two rules work against each other:</p>
+    <ol>
+      <li>For some asset classes, gains are tax-free after a minimum holding period, which favours holding.</li>
+      <li>For others, every realisation is taxed, without a holding period and without deferral.</li>
+    </ol>
+    <p>This creates the asymmetry: a signal edge requires transactions, transactions require realisation, and under these conditions realisation costs more than a realistic edge earns. Structural changes, on the other hand, cause hardly any costs, since they trade rarely or never. The framework conditions thus act as a selection mechanism for the solution space before any code is written, not as a deduction at the end of the calculation.</p>
+    <p>In practice, nineteen unsuccessful signal searches made a whole class of further optimisation attempts unnecessary.</p>
+
+    <h2 id="rejections"><span class="nr">7</span>Two rejections in detail</h2>
+    <p><b>Removal of a derived protective function.</b> As part of the preparation for real operation, a hard loss brake had been implemented. Unusually high losses point to an error or an unforeseen event. Once triggered, the brake blocks new entries until manual release after successful troubleshooting and fixing.</p>
+    <p>A protective function is subject to the criterion from section 5: quiet in the normal case, triggering in the exceptional case. Measured against this, it failed, contrary to expectations, for three reasons:</p>
+    <ol>
+      <li>“Unusual” cannot be determined: on simulated alternative paths, the largest historical decline lay in the favourable half of the distribution, not at its edge. Any threshold would be a bet on the next market cycle.</li>
+      <li>The brake never acts first: a comparison between the planned and the actual state detects technical errors within days, the brake after months or never.</li>
+      <li>It is not free: a false alarm that is not acknowledged quickly holds the system back during a possible rapid recovery.</li>
+    </ol>
+    <p>It is only uniquely useful if the strategy quietly loses its effect, and then only after years; a regular manual review achieves this sooner. As a replacement, the measurement recommends a target/actual comparison: the frozen logic runs alongside as a shadow calculation, and every deviation between the planned and the actual state triggers an alert without intervening in trading.</p>
+    <p><b>Doing without walk-forward analysis for the reference version.</b> The strictest test for overfitting, that is excessive fitting to historical data, selects the parameters on one time window and evaluates them only on the following, unseen one. Of all places, it could not be applied to the reference version: its holding period is the longest in the project, over several years there were only about ten signals, and each window would be left with a handful, about as meaningful as a coin after three tosses. Instead, a grid of neighbouring settings is tested there over a long period: what remains stable across the whole range is robust, while a peak amid weak neighbours counts as a warning sign. Where the data base allows it, walk-forward analysis remains the method of choice.</p>
+    <figure>
+      <div class="fig" data-fig="5"></div>
+      <figcaption><b>Fig. 5: Chance find or plateau?</b> Schematic, no measured values. Each cell is a combination of the length of the moving average and the width of the band around it; the darker, the higher the return per unit of decline (MAR) in the backtest. Left, a peak amid weak neighbours: probably overfitting. Right, a broad, stable area: robust, even if the best value is lower.</figcaption>
+    </figure>
+
+    <h2 id="result"><span class="nr">8</span>Result and transferability</h2>
+    <p>The original question is answered by a proof of existence: a working and tested system, built without prior experience in Python, in working with programming interfaces or in version control. The model replaced the missing programming experience, not the judgement. That came from the testing practice of engineering: reference version, acceptance criteria, release gate. Without them, the same tools produce runnable code that proves nothing.</p>
+    <p class="endnote">This document describes a methodological approach based on a private development project. It contains no recommendation, no instructions for replication and no statement about financial results.</p>
+  </article>
 
   <footer>
     <a href="impressum.html" data-i18n="legal"></a>
@@ -213,105 +295,151 @@
 
 <script>
 const T = {
-  en: {
-    h1: "AI-assisted development of a rule-based software platform in Python",
-    teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
-    lead: "This dashboard shows the final test stage: unattended simulated operation.",
-    pdf: "Download the write-up",
-    pdfMeta: "PDF · 5 pages · in German",
-    isText: "This is a private, self-funded development project and a work sample for method and implementation.",
-    isNotText: "This is not an offer, not investment advice or a recommendation, not instructions for replication, not management of third-party money. Past figures are not a reliable indicator of future results.",
-    measured: "Measurements of the experiment",
-    measuredText: "What is measured is whether the derived portfolio strategy (“Binsho”) behaves in live operation as the backtest led to expect. The comparison indices serve as a comparison, not as a target.",
-    growth: "Return",
-    growthDesc: "Time-weighted, after trading commissions, before taxes, deposits removed.",
-    drawdown: "Drawdown",
-    drawdownDesc: "Decline from the previous high.",
-    comparison: "Comparison indices (buy-and-hold)",
-    method: "How the figures are to be read",
-    notes: `<h3>Return figures</h3>
-      <ul>
-        <li><b>Time-weighted return (TWR):</b> Shows the pure performance of the strategy, after trading commissions but before taxes. Because deposits and withdrawals are removed, this figure measures the strategy and not the timing of cash flows.</li>
-        <li><b>CAGR (compound annual growth rate):</b> Indicates how much the capital has grown on average per year. (Note: shown only after 12 months.)</li>
-      </ul>
-      <h3>Risk figures</h3>
-      <ul>
-        <li><b>Drawdown:</b> Measures the loss in value on the basis of the return index above.</li>
-        <li><b>Maximum drawdown (max drawdown):</b> The largest percentage decline from a previous peak to the following low.</li>
-        <li><b>Drawdown ratio:</b> Compares Binsho's maximum loss with that of the respective comparison index over the same period (Binsho ÷ comparison index).
-          <ul><li><b>Reading aid:</b> A value below 1 means that Binsho's losses were shallower than those of the comparison index. (Shown once the comparison index has fallen at least 1 %.)</li></ul>
-        </li>
-      </ul>
-      <h3>Return-to-risk ratio</h3>
-      <ul>
-        <li><b>Calmar ratio:</b> Relates the compound annual growth rate (CAGR) to the maximum loss (max drawdown). A higher value means more return per unit of decline. (Note: shown together with the CAGR in the corresponding tile after 12 months.)</li>
-      </ul>`,
-    mOos: d => `All figures shown come from operation since ${d} (“out-of-sample”), after the strategy had been fully developed and fixed. Backtest data is neither shown nor mixed in. The comparison indices are held fully invested from the same day (buy-and-hold).`,
-    stale: "Data delayed",
-    legal: "Legal notice &amp; Privacy",
-    keyFigures: "Key figures",
-    paper: "Simulated operation (paper account)",
-    since: (d, n) => `Since ${d} · ${n} days`, asOf: d => `Data as of ${d}`,
-    twr: "Return (TWR)", sinceStart: "since start", vs: n => `vs ${n}`, excess: "Difference to index",
-    maxDd: "Max drawdown", curDd: "Current drawdown", fromHigh: "from peak",
-    calmar: "Calmar ratio", after12: "with CAGR",
-    thReturn: "Return", thMaxDd: "Max drawdown", thExcess: "Difference Binsho", thRatio: "Drawdown ratio",
-    chartGrowth: "Return: Binsho and comparison indices", chartDd: "Drawdown: Binsho and comparison indices",
-    noData: "No data published yet.",
-    toolbar: "Display settings", langDe: "Deutsch", langEn: "English",
-    smaller: "Smaller text", larger: "Larger text", toDark: "Switch to dark mode", toLight: "Switch to light mode",
-  },
   de: {
+    title: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
     h1: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
     teaser: "Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage",
-    lead: "Dieses Dashboard zeigt die letzte Prüfinstanz: den unbeaufsichtigten Simulationsbetrieb.",
-    pdf: "Ausarbeitung herunterladen",
-    pdfMeta: "PDF · 5 Seiten",
-    isText: "Dies ist ein privates, selbst finanziertes Entwicklungsprojekt und eine Arbeitsprobe für Methodik und Umsetzung.",
-    isNotText: "Dies ist kein Angebot, keine Anlageberatung oder -empfehlung, keine Anleitung zur Nachbildung, keine Verwaltung von Fremdgeld. Vergangene Werte sind kein verlässlicher Indikator für künftige Ergebnisse.",
-    measured: "Messwerte des Versuchs",
-    measuredText: "Gemessen wird, ob sich die hergeleitete Portfolio-Strategie („Binsho“) im laufenden Betrieb so verhält, wie der Backtest erwarten ließ. Die Vergleichsindizes dienen dabei als Vergleich, nicht als Ziel.",
-    growth: "Rendite",
-    growthDesc: "Zeitgewichtet, nach Handelsgebühren, vor Steuern, bereinigt um Einzahlungen.",
-    drawdown: "Drawdown",
-    drawdownDesc: "Rückgang vom vorherigen Hoch.",
-    comparison: "Vergleichsindizes (Buy-and-hold)",
-    method: "So sind die Kennzahlen zu lesen",
-    notes: `<h3>Rendite-Kennzahlen</h3>
-      <ul>
-        <li><b>Zeitgewichtete Rendite (TWR):</b> Zeigt die reine Wertentwicklung der Strategie, nach Handelsgebühren, aber vor Steuern. Da Ein- und Auszahlungen herausgerechnet werden, misst dieser Wert die Strategie und nicht den Zeitpunkt der Kapitalflüsse.</li>
-        <li><b>CAGR (Durchschnittliche jährliche Rendite):</b> Gibt an, wie stark das Kapital im Durchschnitt pro Jahr gewachsen ist. (Hinweis: Wird erst nach 12 Monaten Laufzeit angezeigt.)</li>
-      </ul>
-      <h3>Risiko-Kennzahlen</h3>
-      <ul>
-        <li><b>Drawdown:</b> Misst den Wertverlust auf Basis des oben genannten Renditeindex.</li>
-        <li><b>Maximaler Drawdown (Max. Drawdown):</b> Der größte prozentuale Rückgang vom bisherigen Höchststand bis zum darauffolgenden Tiefpunkt.</li>
-        <li><b>Drawdown-Verhältnis:</b> Vergleicht den maximalen Verlust von Binsho mit dem des jeweiligen Vergleichsindex im selben Zeitraum (Binsho ÷ Vergleichsindex).
-          <ul><li><b>Lesehilfe:</b> Ein Wert unter 1 bedeutet, dass die Verluste von Binsho flacher ausfielen als die des Vergleichsindex. (Wird angezeigt, sobald der Vergleichsindex um mindestens 1 % gefallen ist.)</li></ul>
-        </li>
-      </ul>
-      <h3>Rendite-Risiko-Verhältnis</h3>
-      <ul>
-        <li><b>Calmar-Ratio:</b> Setzt die durchschnittliche jährliche Rendite (CAGR) ins Verhältnis zum maximalen Verlust (Max. Drawdown). Ein höherer Wert bedeutet mehr Rendite je Einheit Rückgang. (Hinweis: Wird zusammen mit der CAGR nach 12 Monaten in der entsprechenden Kachel angezeigt.)</li>
-      </ul>`,
-    mOos: d => `Alle dargestellten Werte stammen aus dem Betrieb seit dem ${d} („out-of-sample“), nach abgeschlossener Entwicklung und Festlegung der Strategie. Backtest-Daten werden weder gezeigt noch eingemischt. Die Vergleichsindizes werden ab demselben Tag voll investiert gehalten (Buy-and-hold).`,
-    stale: "Datenstand verzögert",
+    byline: "Volker Wieben · Stand: Oktober 2026",
+    switch: "Zum Dashboard",
+    switchMeta: "Messwerte aus dem Simulationsbetrieb",
     legal: "Impressum &amp; Datenschutz",
-    keyFigures: "Kennzahlen",
-    paper: "Simulationsbetrieb (Papierdepot)",
-    since: (d, n) => `Seit ${d} · ${n} Tage`, asOf: d => `Datenstand ${d}`,
-    twr: "Rendite (TWR)", sinceStart: "seit Start", vs: n => `ggü. ${n}`, excess: "Abstand zum Index",
-    maxDd: "Max. Drawdown", curDd: "Akt. Drawdown", fromHigh: "vom Höchststand",
-    calmar: "Calmar-Ratio", after12: "mit CAGR",
-    thReturn: "Rendite", thMaxDd: "Max. Drawdown", thExcess: "Abstand Binsho", thRatio: "Drawdown-Verhältnis",
-    chartGrowth: "Rendite: Binsho und Vergleichsindizes", chartDd: "Drawdown: Binsho und Vergleichsindizes",
-    noData: "Noch keine Daten veröffentlicht.",
     toolbar: "Darstellung", langDe: "Deutsch", langEn: "English",
     smaller: "Schrift kleiner", larger: "Schrift größer", toDark: "Zum dunklen Modus wechseln", toLight: "Zum hellen Modus wechseln",
+    fig: {
+      f1: ["Regelkreis der ersten Projektphase"], vorgabe: ["Fachliche", "Vorgabe"], entwurf: ["Modell erzeugt", "Entwurf"], pruefen: ["Zwei Modelle", "prüfen gegen"],
+      zweifel: ["Widerspruch", "oder Zweifel?"], entwicklung: ["Funktionsentwicklung", "und Backtest"], impl: ["Implementierung", "oder Zurückweisung"],
+      rueckfrage: ["Gezielte", "Rückfrage"], ja: "ja", nein: "nein",
+      f2: ["Entscheidungstor"], modul: ["Neues Modul", "oder Kombination"], test: ["Test gegen", "Referenzstand"], besser: ["Übertrifft", "die Referenz?"],
+      neu: ["Implementierung,", "neue Referenz"], zurueck: ["Zurückweisung", "dokumentieren"], bleibt: ["Referenz bleibt", "unverändert"],
+      f3: ["Drei Strukturstufen der Codebasis"], s1: "1  Einzeldatei", s2: "2  Modularer Monolith", s3: "3  Framework",
+      markt: "Marktzugang", handel: "Handelslogik", risiko: "Risiko", konfig: "Konfiguration", kern: "gemeinsamer Kern", pa: "Profil A", pb: "Profil B",
+      c1: "ein Vorhaben, eine Datei", c2: "ein Vorhaben, viele Module", c3: "ein Kern, austauschbare Profile",
+      f4: ["Schichtenmodell"], daten: ["Datenbeschaffung", "über APIs"], aufb: ["Aufbereitung", "und Validierung"], logik: ["Entscheidungslogik"],
+      freigabe: ["Risiko- und", "Freigabeprüfung"], frei: "freigegeben", gesperrt: "gesperrt", ausf: ["Ausführung"], abbruch: ["Abbruch", "und Protokoll"],
+      ueberw: ["Überwachung", "und Protokollierung"], extern: ["Externe", "Lebendüberwachung"],
+      f5: ["Zufallsfund oder Plateau?"], zufall: "Zufallsfund", plateau: "Plateau", xachse: "Länge des gleitenden Durchschnitts →",
+      yachse: "Bandbreite um den Durchschnitt →", stark: "stark", schwach: "schwach", skala: "Rendite je Einheit Rückgang (MAR)",
+    },
+  },
+  en: {
+    title: "AI-assisted development of a rule-based software platform in Python",
+    h1: "AI-assisted development of a rule-based software platform in Python",
+    teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
+    byline: "Volker Wieben · As of October 2026",
+    switch: "To the dashboard",
+    switchMeta: "Measurements from simulated operation",
+    legal: "Legal notice &amp; Privacy",
+    toolbar: "Display settings", langDe: "Deutsch", langEn: "English",
+    smaller: "Smaller text", larger: "Larger text", toDark: "Switch to dark mode", toLight: "Switch to light mode",
+    fig: {
+      f1: ["Control loop of the first project phase"], vorgabe: ["Domain", "requirement"], entwurf: ["Model generates", "draft"], pruefen: ["Two models", "cross-check"],
+      zweifel: ["Contradiction", "or doubt?"], entwicklung: ["Feature development", "and backtest"], impl: ["Implementation", "or rejection"],
+      rueckfrage: ["Targeted", "follow-up"], ja: "yes", nein: "no",
+      f2: ["Decision gate"], modul: ["New module", "or combination"], test: ["Test against", "reference"], besser: ["Beats the", "reference?"],
+      neu: ["Implementation,", "new reference"], zurueck: ["Document", "rejection"], bleibt: ["Reference stays", "unchanged"],
+      f3: ["Three structural stages of the codebase"], s1: "1  Single file", s2: "2  Modular monolith", s3: "3  Framework",
+      markt: "Market access", handel: "Trading logic", risiko: "Risk", konfig: "Configuration", kern: "shared core", pa: "Profile A", pb: "Profile B",
+      c1: "one project, one file", c2: "one project, many modules", c3: "one core, interchangeable profiles",
+      f4: ["Layer model"], daten: ["Data retrieval", "via APIs"], aufb: ["Preparation", "and validation"], logik: ["Decision logic"],
+      freigabe: ["Risk and", "release check"], frei: "released", gesperrt: "blocked", ausf: ["Execution"], abbruch: ["Abort", "and log"],
+      ueberw: ["Monitoring", "and logging"], extern: ["External liveness", "monitoring"],
+      f5: ["Chance find or plateau?"], zufall: "Chance find", plateau: "Plateau", xachse: "Length of the moving average →",
+      yachse: "Band width around the average →", stark: "strong", schwach: "weak", skala: "Return per unit of decline (MAR)",
+    },
   },
 };
 
-// ---- settings (remembered per visitor where the browser allows it) ----
+// ---- diagrams (inline SVG, page colours) ----
+// multi-line text centred on (x, y)
+function tx(x, y, lines, cls = "") {
+  lines = [].concat(lines);
+  const lh = 15, y0 = y - (lines.length - 1) * lh / 2 + 4;
+  return `<text x="${x}" y="${y0}" text-anchor="middle" class="${cls}">` +
+    lines.map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${l}</tspan>`).join("") + "</text>";
+}
+const box = (x, y, w, h, lines, cls = "") => `<rect class="box ${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>` + tx(x + w / 2, y + h / 2, lines);
+const diamond = (cx, cy, hw, hh, lines) => `<path class="box" d="M${cx},${cy - hh} L${cx + hw},${cy} L${cx},${cy + hh} L${cx - hw},${cy} Z"/>` + tx(cx, cy, lines);
+const edge = (d, cls = "") => `<path class="edge ${cls}" d="${d}"/>`;
+const label = (x, y, s) => { const w = s.length * 6.4 + 8; return `<rect class="lbl-bg" x="${x - w / 2}" y="${y - 9}" width="${w}" height="16" rx="2"/><text class="lbl" x="${x}" y="${y + 3}" text-anchor="middle">${s}</text>`; };
+const svg = (w, h, body, title) => `<svg class="dg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}" style="max-width:${w}px">${body}</svg>`;
+
+const FIG = {
+  1: F => svg(912, 196,
+    box(10, 106, 100, 46, F.vorgabe) + edge("M110,129 L136,129") +
+    box(140, 106, 124, 46, F.entwurf) + edge("M202,106 L202,52 L286,52") +
+    box(290, 29, 124, 46, F.pruefen) + edge("M414,52 L436,52") +
+    diamond(510, 52, 72, 46, F.zweifel) + edge("M582,52 L612,52") + label(597, 36, F.nein) +
+    box(616, 29, 146, 46, F.entwicklung) + edge("M762,52 L770,52") +
+    box(774, 29, 134, 46, F.impl) +
+    edge("M510,98 L510,140 L612,140") + label(530, 118, F.ja) +
+    box(616, 117, 110, 46, F.rueckfrage) + edge("M671,163 L671,184 L202,184 L202,156"), F.f1[0]),
+  2: F => svg(800, 168,
+    box(10, 61, 130, 46, F.modul) + edge("M140,84 L162,84") +
+    box(166, 61, 130, 46, F.test) + edge("M296,84 L320,84") +
+    diamond(394, 84, 72, 50, F.besser) +
+    edge("M432,58 L470,33 L500,33") + label(470, 20, F.ja) +
+    box(504, 10, 140, 46, F.neu) +
+    edge("M432,110 L470,135 L500,135") + label(470, 152, F.nein) +
+    box(504, 112, 140, 46, F.zurueck) + edge("M644,135 L668,135") +
+    box(672, 112, 122, 46, F.bleibt), F.f2[0]),
+  3: F => svg(820, 196,
+    // stage 1: one frame, one file
+    `<text class="b" x="12" y="16">${F.s1}</text>` +
+    `<rect class="frame" x="12" y="28" width="220" height="124" rx="2"/>` +
+    [F.markt, F.handel, F.risiko, F.konfig].map((s, i) => tx(122, 54 + i * 24, s)).join("") +
+    tx(122, 178, F.c1, "small") +
+    edge("M246,90 L272,90", "muted") +
+    // stage 2: same frame, modules inside
+    `<text class="b" x="292" y="16">${F.s2}</text>` +
+    `<rect class="frame" x="292" y="28" width="220" height="124" rx="2"/>` +
+    box(304, 42, 94, 40, F.markt) + box(406, 42, 94, 40, F.handel) + box(304, 98, 94, 40, F.risiko) + box(406, 98, 94, 40, F.konfig) +
+    tx(402, 178, F.c2, "small") +
+    edge("M526,90 L552,90", "muted") +
+    // stage 3: no frame, shared core and profiles
+    `<text class="b" x="572" y="16">${F.s3}</text>` +
+    `<rect class="box" x="572" y="40" width="236" height="38" rx="2" style="stroke-width:1.6"/>` + tx(690, 59, F.kern, "b") +
+    edge("M631,78 L631,102") + edge("M749,78 L749,102") +
+    box(582, 104, 98, 38, F.pa, "dash") + box(700, 104, 98, 38, F.pb, "dash") +
+    tx(690, 178, F.c3, "small"), F.f3[0]),
+  4: F => svg(260, 520,
+    box(55, 8, 150, 44, F.daten) + edge("M130,52 L130,70") +
+    box(55, 72, 150, 44, F.aufb) + edge("M130,116 L130,134") +
+    box(55, 136, 150, 32, F.logik) + edge("M130,168 L130,186") +
+    diamond(130, 240, 66, 52, F.freigabe) +
+    edge("M100,280 L72,322") + label(64, 304, F.frei) +
+    edge("M160,280 L190,318") + label(198, 304, F.gesperrt) +
+    box(20, 324, 104, 34, F.ausf) + box(140, 320, 112, 42, F.abbruch) +
+    edge("M72,358 L72,374 L110,392") + edge("M196,362 L196,374 L150,392") +
+    box(50, 394, 160, 44, F.ueberw) + edge("M130,438 L130,456") +
+    box(50, 458, 160, 44, F.extern), F.f4[0]),
+  5: F => {
+    const zufall = [
+      [.10,.14,.10,.12,.08,.10,.12], [.08,.10,.08,.14,.10,.08,.14], [.12,.14,.10,.08,.10,.12,.10],
+      [.10,.12,.08,.08,.12,.14,.10], [.10,.12,.16,.12,1.0,.14,.10], [.12,.14,.10,.08,.10,.12,.08],
+      [.10,.12,.14,.10,.12,.14,.08]];
+    const plateau = [...Array(7)].map((_, r) => [...Array(7)].map((_, c) => Math.max(.38, .78 - .085 * Math.hypot(r - 3, c - 3.2))));
+    const grey = v => { const g = Math.round(244 - v * 244); return `rgb(${g},${g},${g})`; };
+    const Z = 30, G = 3, B = 7 * Z + 6 * G, top = 26;
+    const grid = (x0, title, vals) => `<text class="b" x="${x0 + B / 2}" y="16" text-anchor="middle">${title}</text>` +
+      vals.map((row, r) => row.map((v, c) => `<rect x="${x0 + c * (Z + G)}" y="${top + r * (Z + G)}" width="${Z}" height="${Z}" fill="${grey(v)}"/>`).join("")).join("") +
+      `<text class="small" x="${x0 + B / 2}" y="${top + B + 18}" text-anchor="middle">${F.xachse}</text>` +
+      `<text class="small" transform="translate(${x0 - 10},${top + B / 2}) rotate(-90)" text-anchor="middle">${F.yachse}</text>`;
+    const xL = 28, xR = xL + B + 46, xS = xR + B + 30, sy = top + 24, sh = B - 48;
+    return svg(xS + 96, top + B + 28,
+      grid(xL, F.zufall, zufall) + grid(xR, F.plateau, plateau) +
+      `<rect x="${xS}" y="${sy}" width="12" height="${sh}" fill="url(#skala)" stroke="var(--text-muted)" stroke-width=".8"/>` +
+      `<text class="small" x="${xS + 18}" y="${sy + 9}">${F.stark}</text><text class="small" x="${xS + 18}" y="${sy + sh}">${F.schwach}</text>` +
+      `<text class="small" transform="translate(${xS + 84},${sy + sh / 2}) rotate(-90)" text-anchor="middle">${F.skala}</text>`, F.f5[0]);
+  },
+};
+function renderFigures() {
+  document.querySelectorAll("article").forEach(a => {
+    const F = T[a.dataset.lang].fig;
+    a.querySelectorAll("[data-fig]").forEach(n => { n.innerHTML = FIG[n.dataset.fig](F); });
+  });
+}
+
+// ---- settings (shared with the dashboard, remembered where the browser allows it) ----
 const store = {
   get(k) { try { return localStorage.getItem("binsho." + k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem("binsho." + k, v); } catch (e) {} },
@@ -319,248 +447,32 @@ const store = {
 const FS = [0.9, 1, 1.15, 1.3];
 const sysDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 let lang = store.get("lang") || ((navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en");
-if (!T[lang]) lang = "en";
+if (!T[lang]) lang = "de";
 let fsIdx = Math.max(0, Math.min(FS.length - 1, parseInt(store.get("fs") ?? "1", 10) || 0));
 let theme = store.get("theme") || (sysDark && sysDark.matches ? "dark" : "light");
-let data = null;
-const t = () => T[lang];
+const el = id => document.getElementById(id);
 
-const S = [
-  { key: "idx",        name: "Binsho",     c: "var(--series-1)", w: 2.5 },
-  { key: "msci_world", name: "MSCI World", c: "var(--series-2)", w: 2 },
-  { key: "sp500",      name: "S&P 500",    c: "var(--series-3)", w: 2 },
-];
-const shortName = key => S.find(s => s.key === key).name;
-const noteMark = key => ({ msci_world: "1", sp500: "2" })[key];
-// footnote text is the same in German and English (fund names are proper names)
-const FUND_NOTE = {
-  msci_world: "ISIN IE00B4L5Y983 · iShares Core MSCI World UCITS ETF, Acc, EUR",
-  sp500:      "ISIN IE00B5BMR087 · iShares Core S&amp;P 500 UCITS ETF, Acc, EUR",
-};
-// Xetra calendar as in yoshi/portfolio/takt.py: weekdays except New Year, Good Friday, Easter Monday,
-// 1 May, 24-26 Dec and 31 Dec. Dates are handled as UTC midnight.
-function easterUTC(y) {
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
-  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const n = h + l - 7 * m + 114;
-  return Date.UTC(y, Math.floor(n / 31) - 1, n % 31 + 1);
-}
-function isXetraDay(ms) {
-  const dt = new Date(ms), wd = dt.getUTCDay(), md = (dt.getUTCMonth() + 1) * 100 + dt.getUTCDate();
-  if (wd === 0 || wd === 6 || [101, 501, 1224, 1225, 1226, 1231].includes(md)) return false;
-  const e = easterUTC(dt.getUTCFullYear());
-  return ms !== e - 2 * 864e5 && ms !== e + 864e5;
-}
-// Delayed when more than 2 Xetra trading days lie after as_of, up to and including today.
-function isStale(asOf) {
-  const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  let n = 0;
-  for (let ms = Date.parse(asOf + "T00:00:00Z") + 864e5; ms <= today; ms += 864e5) if (isXetraDay(ms)) n++;
-  return n > 2;
-}
-
-const dec = s => lang === "de" ? s.replace(".", ",") : s;
-// Percentages everywhere: real minus (U+2212), "+" for positive (if sign), narrow no-break space (U+202F) before "%".
-// Rounds half away from zero first, so -0.04 % shows as "0,0 %" (no sign, neutral colour).
-function pct(x, d = 1, sign = true) {
-  if (x == null) return "–";
-  const f = Math.pow(10, d), r = Math.sign(x) * Math.round(Math.abs(x) * 100 * f) / f;
-  const s = r < 0 ? "−" : r > 0 && sign ? "+" : "";
-  return s + dec(Math.abs(r).toFixed(d)) + " %";
-}
-const num = (x, d = 2) => x == null ? "–" : dec(x.toFixed(d)).replace("-", "−");
-const kpiPct = (x, signed = true) => x == null ? null : pct(x, 1, signed);
-// Equal columns: 6 in a row, else 3, else 2, else 1, never 4 or 5, so rows stay full.
-// Width needed per tile is measured from its widest single-line text, so language and text size are covered.
-function fitTiles() {
-  const host = el("tiles"); if (!host || !host.children.length) return;
-  const gap = 12, W = host.clientWidth;
-  let need = 0;
-  for (const tile of host.children) {
-    const cs = getComputedStyle(tile);
-    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
-    for (const line of tile.children) need = Math.max(need, Math.ceil(line.scrollWidth) + pad);
-  }
-  const cols = [6, 3, 2].find(n => n * need + (n - 1) * gap <= W) || 1;
-  host.style.setProperty("--cols", cols);
-}
-if (window.ResizeObserver) new ResizeObserver(() => fitTiles()).observe(document.getElementById("tiles"));
-else window.addEventListener("resize", fitTiles);
-const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
-const el = (id) => document.getElementById(id);
-// Out-of-sample start: from metrics.json (start), until it arrives the known first day of operation
-const OOS_START = "2026-10-12";
-function renderOos() {
-  const s = new Date((data ? data.start : OOS_START) + "T00:00:00");
-  const d = lang === "de" ? s.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })
-    : s.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  el("m-oos").innerHTML = t().mOos(d);
-}
-
-function legend(id, series) {
-  el(id).innerHTML = series.map(s => `<span style="--c:${s.c}">${s.name}</span>`).join("");
-}
-
-// Charts are drawn at the container's real pixel width (no viewBox scaling), so axis text keeps its
-// CSS px size on every screen. Same width -> same height and same left margin, so the two charts
-// side by side line up. Redrawn when the width or the text size changes.
-const charts = {};  // id -> [rows, series, opts]
-function lineChart(id, rows, series, opts) {
-  charts[id] = [rows, series, opts];
-  const host = el(id), W = Math.floor(host.clientWidth); if (!W) return;
-  const fpx = 11 * FS[fsIdx];                                   // axis text size, as in .chart text
-  const H = Math.round(Math.max(200, Math.min(300, W * 0.62)));
-  const m = { t: 10, r: 12, b: Math.ceil(fpx + 15), l: Math.ceil(fpx * 4.4) + 8 };
-  host.dataset.w = W;
-  const iw = W - m.l - m.r, ih = H - m.t - m.b, n = rows.length;
-  let lo = Infinity, hi = -Infinity;
-  rows.forEach(r => series.forEach(s => { const v = r[s.key]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
-  if (opts.zeroTop) hi = 0;
-  // headroom below only: the top edge of the plot is the highest value, in both charts the same rule,
-  // so the 0 % lines line up as long as the return has not risen above 0 %
-  const pad = (hi - lo) * 0.08 || 1; lo -= pad;
-  const x = i => m.l + (n === 1 ? iw / 2 : i * iw / (n - 1));
-  const y = v => m.t + (hi - v) / (hi - lo) * ih;
-  // ticks
-  const step = niceStep((hi - lo) / 5), ticks = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(v);
-  const xt = [0, Math.round((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i);
-  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label}">`;
-  ticks.forEach(v => svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>
-    <text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${opts.tick(v, step)}</text>`);
-  xt.forEach(i => svg += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${fmtDate(rows[i].d)}</text>`);
-  if (opts.base != null) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(opts.base)}" y2="${y(opts.base)}" stroke="var(--text-muted)" stroke-width="1"/>`;
-  [...series].reverse().forEach(s => {
-    const d = rows.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[s.key]).toFixed(1)}`).join("");
-    svg += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  });
-  svg += `<line id="${id}-x" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-muted)" stroke-width="1" visibility="hidden"/>`;
-  series.forEach((s, k) => svg += `<circle id="${id}-p${k}" r="4" fill="${s.c}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`);
-  svg += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tip"></div>`;
-  host.innerHTML = svg;
-
-  const svgEl = host.querySelector("svg"), tip = host.querySelector(".tip"), xl = el(id + "-x");
-  function show(evt) {
-    const b = svgEl.getBoundingClientRect(), sx = (evt.clientX - b.left) * W / b.width;
-    const i = Math.max(0, Math.min(n - 1, Math.round((sx - m.l) / iw * (n - 1))));
-    xl.setAttribute("x1", x(i)); xl.setAttribute("x2", x(i)); xl.setAttribute("visibility", "visible");
-    series.forEach((s, k) => { const p = el(`${id}-p${k}`); p.setAttribute("cx", x(i)); p.setAttribute("cy", y(rows[i][s.key])); p.setAttribute("visibility", "visible"); });
-    tip.innerHTML = `<b>${fmtDate(rows[i].d)}</b>` + series.map(s => `<div><i style="--c:${s.c}"></i>${s.name}: ${opts.tip(rows[i][s.key])}</div>`).join("");
-    tip.style.display = "block";
-    // horizontal: right of the crosshair, else left of it, else centred on it (narrow screens)
-    const k = b.width / W, px = x(i) * k, tw = tip.offsetWidth, th = tip.offsetHeight;
-    const left = px + 14 + tw <= b.width ? px + 14 : px - 14 - tw >= 0 ? px - 14 - tw : Math.max(0, Math.min(b.width - tw, px - tw / 2));
-    // vertical: top of the plot, unless that hides one of the markers -> bottom of the plot
-    const ys = series.map(s => y(rows[i][s.key]) * k);
-    const hides = top => left < px + 6 && left + tw > px - 6 && ys.some(v => v >= top - 6 && v <= top + th + 6);
-    let top = 8;
-    if (hides(top)) { const bottom = (m.t + ih) * k - th - 4; if (!hides(bottom)) top = bottom; }
-    tip.style.left = left + "px"; tip.style.top = top + "px";
-  }
-  function hide() { xl.setAttribute("visibility", "hidden"); tip.style.display = "none";
-    series.forEach((s, k) => el(`${id}-p${k}`).setAttribute("visibility", "hidden")); }
-  svgEl.addEventListener("pointermove", show); svgEl.addEventListener("pointerleave", hide);
-}
-
-function redrawCharts() { Object.keys(charts).forEach(id => lineChart(id, ...charts[id])); }
-if (window.ResizeObserver) {
-  let raf = 0;
-  new ResizeObserver(() => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => {
-      // only when a chart's width really changed (avoids redraw loops)
-      if (Object.keys(charts).some(id => +el(id).dataset.w !== Math.floor(el(id).clientWidth))) redrawCharts();
-    });
-  }).observe(document.querySelector(".pair"));
-} else window.addEventListener("resize", redrawCharts);
-
-function niceStep(raw) {
-  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
-  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
-}
-
-function drawdownOf(rows, key) {
-  let peak = -Infinity;
-  return rows.map(r => { peak = Math.max(peak, r[key]); return r[key] / peak - 1; });
-}
-
-// Tiles. Without data (m == null) they render as placeholders: same labels and contexts, value "–",
-// so height and column count are already final before metrics.json arrives (no layout jump).
-function renderTiles(m) {
-  const L = t(), host = el("tiles"); if (!host) return;
-  const k = m ? m.kpi : {}, b = m ? m.benchmarks : { msci_world: {}, sp500: {} }, annual = k.cagr != null;
-  // [label, value, context]; values in one neutral colour (measurements, not a scorecard)
-  const tiles = [
-    [L.twr, kpiPct(k.twr), L.sinceStart],
-    [L.excess, kpiPct(b.msci_world.excess), L.vs("MSCI World")],
-    [L.excess, kpiPct(b.sp500.excess), L.vs("S&P 500")],
-    [L.maxDd, kpiPct(k.max_dd, false), `MSCI World ${kpiPct(b.msci_world.max_dd, false) ?? "–"}`],
-    [L.curDd, kpiPct(k.current_dd, false), L.fromHigh],
-    [L.calmar, annual && k.calmar != null ? num(k.calmar) : null, annual ? `CAGR ${kpiPct(k.cagr) ?? "–"}` : L.after12],
-  ];
-  host.innerHTML = tiles.map(([l, v, s]) => {
-    const c = v == null ? "none" : "";
-    return `<div class="tile"><div class="label">${l}</div><div class="value ${c}">${v ?? "–"}</div><div class="ctx">${s || "&nbsp;"}</div></div>`;
-  }).join("");
-  host.setAttribute("aria-busy", m ? "false" : "true");
-  fitTiles();
-}
-
-function render(m) {
-  const L = t();
-  const stale = isStale(m.as_of) ? `<span class="stale">${L.stale}</span>` : "";
-  el("meta").innerHTML = `<span>${L.paper}</span><span>${L.since(fmtDate(m.start), m.days)}</span><span>${L.asOf(fmtDate(m.as_of))}</span>${stale}`;
-  const b = m.benchmarks, k = m.kpi;
-  renderTiles(m);
-  renderOos();
-
-  const rows = m.series;
-  // axis decimals follow the tick step, so a narrow range never repeats a label
-  const tickDec = step => step >= 0.01 - 1e-9 ? 0 : 1;
-  // growth shown as change since start (index 100 -> 0 %), same format as the tiles
-  const chgRows = rows.map(r => { const o = { d: r.d }; S.forEach(s => o[s.key] = r[s.key] / 100 - 1); return o; });
-  legend("legend-idx", S);
-  lineChart("chart-idx", chgRows, S, { label: L.chartGrowth, base: 0, tick: (v, st) => pct(v, tickDec(st)), tip: v => pct(v, 1) });
-  const ddRows = rows.map((r, i) => ({ d: r.d }));
-  S.forEach(s => drawdownOf(rows, s.key).forEach((v, i) => ddRows[i][s.key] = v));
-  legend("legend-dd", S);
-  lineChart("chart-dd", ddRows, S, { label: L.chartDd, zeroTop: true, base: 0, tick: (v, st) => pct(v, tickDec(st), false), tip: v => pct(v, 1, false) });
-
-  el("cmp").innerHTML = `<tr><th></th><th>${L.thReturn}</th><th>${L.thMaxDd}</th><th>${L.thExcess}</th><th>${L.thRatio}</th></tr>
-    <tr><td>Binsho</td><td>${pct(k.twr)}</td><td>${pct(k.max_dd, 1, false)}</td><td>–</td><td>–</td></tr>` +
-    ["msci_world", "sp500"].map(key => `<tr><td>${shortName(key)}<sup>${noteMark(key)}</sup></td><td>${pct(b[key].twr)}</td><td>${pct(b[key].max_dd, 1, false)}</td>
-      <td>${pct(b[key].excess)}</td><td>${num(b[key].dd_ratio)}</td></tr>`).join("");
-  // full fund names with ISIN as a footnote (fixed here, not from metrics.json), short names in the table
-  el("cmp-note").innerHTML = ["msci_world", "sp500"].map(key => `<sup>${noteMark(key)}</sup> ${FUND_NOTE[key]}`).join("<br>");
-}
-
-// ---- apply settings ----
 function applyText() {
-  const L = t();
+  const L = T[lang];
   document.documentElement.lang = lang;
+  document.title = L.title;
   document.querySelectorAll("[data-i18n]").forEach(n => n.innerHTML = L[n.dataset.i18n]);
-  renderOos();
-  el("tiles") && el("tiles").setAttribute("aria-label", L.keyFigures);
+  document.querySelectorAll("article").forEach(a => a.hidden = a.dataset.lang !== lang);
   el("a11y").setAttribute("aria-label", L.toolbar);
   el("lang-de").setAttribute("aria-pressed", lang === "de"); el("lang-de").title = L.langDe;
   el("lang-en").setAttribute("aria-pressed", lang === "en"); el("lang-en").title = L.langEn;
   el("fs-dn").setAttribute("aria-label", L.smaller); el("fs-dn").title = L.smaller;
   el("fs-up").setAttribute("aria-label", L.larger); el("fs-up").title = L.larger;
   applyTheme();
-  const err = document.querySelector(".err"); if (err) err.textContent = L.noData;
-  if (data) render(data); else renderTiles(null);
 }
 function applyFs() {
   el("root").style.setProperty("--fs", FS[fsIdx]);
   el("fs-dn").disabled = fsIdx === 0;
   el("fs-up").disabled = fsIdx === FS.length - 1;
-  fitTiles();
-  redrawCharts();
 }
 function applyTheme() {
   el("root").dataset.theme = theme;
-  const L = t(), label = theme === "dark" ? L.toLight : L.toDark;
+  const L = T[lang], label = theme === "dark" ? L.toLight : L.toDark;
   el("theme").textContent = theme === "dark" ? "☀" : "☾";
   el("theme").setAttribute("aria-label", label); el("theme").title = label;
 }
@@ -572,13 +484,9 @@ el("fs-up").addEventListener("click", () => { if (fsIdx < FS.length - 1) { fsIdx
 el("theme").addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; store.set("theme", theme); applyTheme(); });
 if (sysDark && sysDark.addEventListener) sysDark.addEventListener("change", e => { if (!store.get("theme")) { theme = e.matches ? "dark" : "light"; applyTheme(); } });
 
+renderFigures();
 applyFs();
 applyText();
-
-fetch("metrics.json", { cache: "no-store" })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(m => { data = m; render(m); })
-  .catch(() => { el("tiles").outerHTML = `<p class="err">${t().noData}</p>`; });
 </script>
 <script data-goatcounter="https://binsho.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

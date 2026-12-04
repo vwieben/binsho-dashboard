@@ -6,31 +6,34 @@
 <meta name="robots" content="noai, noimageai">
 <title>Dashboard · KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
 <meta name="description" content="Verifikation vor Implementierung: Praxisversuch und Arbeitsprobe von Volker Wieben. Messwerte aus dem Simulationsbetrieb, kein Finanzprodukt.">
-<link rel="stylesheet" href="site.css?v=8">
+<link rel="stylesheet" href="site.css?v=9">
 <script>/* shown inside the study's dialog: index.html loads dashboard.html?embed */ if (new URLSearchParams(location.search).has("embed")) {
   document.documentElement.classList.add("embed");
   // Esc inside the frame closes the study's dialog
   addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage("binsho:close-dashboard", "*"); });
 }</script>
 <style>
-  /* dashboard only (type roles, cards and tables come from site.css): series colours, meta line, tiles, charts */
-  .viz-root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #05a070; --bad: #b3261e; }
-  .viz-root[data-theme="dark"] { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --bad: #e66767; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; color: var(--text-muted); font-size: var(--t-small); }
+  /* dashboard only (type roles, cards and tables come from site.css): meta line, tiles, charts.
+     Charts use one accent: the measured strategy in the accent colour, the comparison indices in greys,
+     told apart by dash pattern as well, so they stay distinguishable without colour. */
+  .viz-root { --bad: #b3261e; }
+  .viz-root[data-theme="dark"] { --bad: #e66767; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-top: 4px; color: var(--text-muted);
+    font: var(--t-small)/1.5 var(--font-mono); }
   .meta:empty::before { content: "\00a0"; }  /* keep one line reserved until the data arrives */
-  .stale { border: 1px solid var(--border); border-radius: var(--radius); padding: 0 8px; }
-  /* KPI tiles: cards in equal columns (6, 3, 2 or 1, set by fitTiles()), three fixed rows per tile */
-  .tiles { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 12px; margin: 24px 0 16px; }
+  .stale { border: 1px solid var(--border); border-radius: var(--radius); padding: 0 var(--s1); }
+  /* KPI tiles: data sheet cells in equal columns (6, 3, 2 or 1, set by fitTiles()), three fixed rows per tile:
+     label and context in sans (text), value in mono (the figure); a narrow mono context would cost a column on phones */
+  .tiles { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: var(--s1); margin: var(--s3) 0 var(--s2); }
   .tile { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left;
-    background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 14px; }
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s2); }
   .tile > div { width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .label { font-size: var(--t-small); line-height: 1.3; height: 1.3em; color: var(--text-secondary); }
-  .tile .value { font-size: var(--t-title); line-height: 1.2; height: 1.2em; margin-top: 6px; font-weight: 700;
-    font-variant-numeric: proportional-nums; color: var(--text-primary); }  /* large standalone figures: proportional digits */
-  .tile .ctx { font-size: var(--t-small); line-height: 1.3; height: 1.3em; margin-top: 6px; color: var(--text-muted);
-    font-variant-numeric: tabular-nums; }
+  .tile .label { font-size: var(--t-small); line-height: 1.5; height: 1.5em; color: var(--text-secondary); }
+  .tile .value { font: 600 var(--t-title)/1.2 var(--font-mono); height: 1.2em; margin-top: var(--s1); letter-spacing: -0.02em; color: var(--text-primary); }
+  .tile .ctx { font-size: var(--t-small); line-height: 1.5; height: 1.5em; margin-top: 4px; color: var(--text-muted); }
   .tile .value.none { color: var(--text-muted); font-weight: 400; }
-  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 480px) { .tile { padding: 12px; } }  /* keeps two columns on common phone widths (360 px) */
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s2); }
   .pair .card { margin-bottom: 0; display: flex; flex-direction: column; min-width: 0; }
   .pair .legend { margin-top: auto; }
   @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }
@@ -42,32 +45,35 @@
     .pair .legend { margin-top: 0; align-self: end; }
   } }
   .card p.caption.desc { margin: 0 0 1.5em; }  /* one line of air before the legend */
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--t-small); color: var(--text-muted); margin-bottom: 6px; }
-  .legend span::before { content: ""; display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--c); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px var(--s2); font-size: var(--t-small); color: var(--text-muted); margin-bottom: var(--s1); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend svg { flex: none; width: 18px; height: 6px; overflow: visible; }
   .chart { position: relative; }
   .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .chart text { fill: var(--text-muted); font-size: calc(11px * var(--fs)); font-variant-numeric: tabular-nums; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 6px 10px; font-size: var(--t-small); box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
-  .tip b { display: block; margin-bottom: 2px; }
-  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+  .chart text { fill: var(--text-muted); font-family: var(--font-mono); font-size: calc(11px * var(--fs)); }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--text-muted); border-radius: var(--radius);
+    padding: 6px 10px; font: var(--t-small)/1.5 var(--font-mono); color: var(--text-secondary); white-space: nowrap; display: none; }
+  .tip b { display: block; margin-bottom: 2px; font-weight: 600; color: var(--text-primary); }
+  .chart .tip svg { display: inline-block; width: 14px; height: 6px; margin-right: 6px; overflow: visible; vertical-align: middle; }
   .table-wrap { overflow-x: auto; }
-  #cmp { font-variant-numeric: tabular-nums; }
-  #cmp th, #cmp td { text-align: right; padding-left: 8px; padding-right: 0; }
+  #cmp th, #cmp td { text-align: right; padding-left: var(--s1); padding-right: 0; }
+  #cmp td:not(:first-child) { font-family: var(--font-mono); }
   #cmp th:first-child, #cmp td:first-child { text-align: left; padding-left: 0; }
   #cmp td:not(:first-child) { white-space: nowrap; }
-  .card p.caption.note { margin: 10px 0 0; }
+  .card p.caption.note { margin: var(--s1) 0 0; font-family: var(--font-mono); }
   @media (max-width: 480px) {
     main #cmp { font-size: var(--t-small); }
     #cmp th, #cmp td { padding-left: 3px; }
+    #cmp th { letter-spacing: 0; }
+    #cmp td:not(:first-child) { letter-spacing: -0.03em; }
     .card.cmp { padding-left: 12px; padding-right: 12px; }
   }
-  .legal { margin-top: 24px; }
+  .legal { margin-top: var(--s3); }
   /* embedded in the study's dialog: the dialog has its own title bar, the study its own footer */
   .embed header, .embed footer, .embed .legal { display: none; }
   .embed main { padding-top: var(--s1); padding-bottom: var(--s4); }
   .embed .measured h2 { margin-top: 0; }
-  .err { padding: 16px; border: 1px solid var(--bad); border-radius: var(--radius); color: var(--bad); }
+  .err { padding: var(--s2); border: 1px solid var(--bad); border-radius: var(--radius); color: var(--bad); }
 </style>
 </head>
 <body>
@@ -265,9 +271,9 @@ let data = null;
 const t = () => T[lang];
 
 const S = [
-  { key: "idx",        name: "Binsho",     c: "var(--series-1)", w: 2.5 },
-  { key: "msci_world", name: "MSCI World", c: "var(--series-2)", w: 2 },
-  { key: "sp500",      name: "S&P 500",    c: "var(--series-3)", w: 2 },
+  { key: "idx",        name: "Binsho",     c: "var(--accent)",         w: 2.5, dash: "" },
+  { key: "msci_world", name: "MSCI World", c: "var(--text-secondary)", w: 1.5, dash: "6 3" },
+  { key: "sp500",      name: "S&P 500",    c: "var(--text-muted)",     w: 1.5, dash: "2 3" },
 ];
 const shortName = key => S.find(s => s.key === key).name;
 const noteMark = key => ({ msci_world: "1", sp500: "2" })[key];
@@ -314,7 +320,7 @@ const kpiPct = (x, signed = true) => x == null ? null : pct(x, 1, signed);
 // Width needed per tile is measured from its widest single-line text, so language and text size are covered.
 function fitTiles() {
   const host = el("tiles"); if (!host || !host.children.length) return;
-  const gap = 12, W = host.clientWidth;
+  const gap = parseFloat(getComputedStyle(host).columnGap) || 0, W = host.clientWidth;
   let need = 0;
   for (const tile of host.children) {
     const cs = getComputedStyle(tile);
@@ -337,8 +343,10 @@ function renderOos() {
   el("m-oos").innerHTML = t().mOos(d);
 }
 
+// line sample in a series' colour, width and dash pattern (legend and tooltip)
+const swatch = s => `<svg viewBox="0 0 18 6" aria-hidden="true"><line x1="0" x2="18" y1="3" y2="3" stroke="${s.c}" stroke-width="${s.w}" stroke-dasharray="${s.dash}"/></svg>`;
 function legend(id, series) {
-  el(id).innerHTML = series.map(s => `<span style="--c:${s.c}">${s.name}</span>`).join("");
+  el(id).innerHTML = series.map(s => `<span>${swatch(s)}${s.name}</span>`).join("");
 }
 
 // Charts are drawn at the container's real pixel width (no viewBox scaling), so axis text keeps its
@@ -372,7 +380,7 @@ function lineChart(id, rows, series, opts) {
   if (opts.base != null) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(opts.base)}" y2="${y(opts.base)}" stroke="var(--text-muted)" stroke-width="1"/>`;
   [...series].reverse().forEach(s => {
     const d = rows.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[s.key]).toFixed(1)}`).join("");
-    svg += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-dasharray="${s.dash}" stroke-linejoin="round" stroke-linecap="${s.dash ? "butt" : "round"}"/>`;
   });
   svg += `<line id="${id}-x" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-muted)" stroke-width="1" visibility="hidden"/>`;
   series.forEach((s, k) => svg += `<circle id="${id}-p${k}" r="4" fill="${s.c}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`);
@@ -385,7 +393,7 @@ function lineChart(id, rows, series, opts) {
     const i = Math.max(0, Math.min(n - 1, Math.round((sx - m.l) / iw * (n - 1))));
     xl.setAttribute("x1", x(i)); xl.setAttribute("x2", x(i)); xl.setAttribute("visibility", "visible");
     series.forEach((s, k) => { const p = el(`${id}-p${k}`); p.setAttribute("cx", x(i)); p.setAttribute("cy", y(rows[i][s.key])); p.setAttribute("visibility", "visible"); });
-    tip.innerHTML = `<b>${fmtDate(rows[i].d)}</b>` + series.map(s => `<div><i style="--c:${s.c}"></i>${s.name}: ${opts.tip(rows[i][s.key])}</div>`).join("");
+    tip.innerHTML = `<b>${fmtDate(rows[i].d)}</b>` + series.map(s => `<div>${swatch(s)}${s.name}: ${opts.tip(rows[i][s.key])}</div>`).join("");
     tip.style.display = "block";
     // horizontal: right of the crosshair, else left of it, else centred on it (narrow screens)
     const k = b.width / W, px = x(i) * k, tw = tip.offsetWidth, th = tip.offsetHeight;

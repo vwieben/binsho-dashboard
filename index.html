@@ -6,47 +6,57 @@
 <meta name="robots" content="noai, noimageai">
 <title>KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
 <meta name="description" content="Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage. Projektstudie von Volker Wieben.">
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=8">
 <style>
-  /* study only (type roles and containers come from site.css) */
-  /* sections: closed they show number, title and teaser question (a card); open they show the full text */
-  .toggle-all { display: flex; justify-content: flex-end; margin: 28px 0 8px; }
-  .toggle-all button { font: inherit; font-size: var(--t-small); color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; }
-  .toggle-all button:hover { text-decoration: underline; text-underline-offset: 2px; }
+  /* study only (tokens, type roles and containers come from site.css) */
+  /* sections as data sheet rows: hairlines between them, a margin column with the number, text to the right */
+  .viz-root { --margin-col: 104px; }
+  @media (max-width: 760px) { .viz-root { --margin-col: 40px; } }
+  .toggle-all { display: flex; justify-content: space-between; align-items: baseline; max-width: none; margin: var(--s6) 0 0; padding-bottom: var(--s1);
+    border-bottom: 1px solid var(--text-primary); }
+  .toggle-all::before { content: attr(data-label); font: 600 var(--t-small)/1.5 var(--font-mono); color: var(--text-primary); letter-spacing: 0.04em; text-transform: uppercase; }
+  .toggle-all button { font: var(--t-small)/1.5 var(--font-mono); color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+  .toggle-all button:hover { text-decoration: underline; text-underline-offset: 3px; }
   .toggle-all button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  details.sec { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); margin: 0 0 12px; scroll-margin-top: 16px; }
-  details.sec > summary { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 12px; align-items: center;
-    padding: var(--pad); cursor: pointer; list-style: none; border-radius: var(--radius); }
+  details.sec { border-bottom: 1px solid var(--border); scroll-margin-top: var(--s2); }
+  details.sec > summary { display: grid; grid-template-columns: var(--margin-col) minmax(0, 1fr) 24px; align-items: start;
+    padding: var(--s3) 0; cursor: pointer; list-style: none; }
   details.sec > summary::-webkit-details-marker { display: none; }
-  details.sec > summary:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  details.sec > summary:hover .sec-teaser { color: var(--accent); }
   details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .sec-nr { font-size: var(--t-heading); line-height: 1; font-weight: 700; color: var(--text-muted); }
+  .sec-nr { font: var(--t-small)/1.5 var(--font-mono); color: var(--text-muted); padding-top: 2px; }
   .sec-head { display: block; }
-  details.sec summary h2 { font-size: var(--t-small); line-height: 1.4; font-weight: 600; color: var(--text-muted); margin: 0 0 2px; }
-  .sec-teaser { display: block; font-size: var(--t-subhead); line-height: 1.45; font-weight: 600; color: var(--text-primary); }
-  .chev { width: 20px; height: 20px; stroke: var(--text-muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+  details.sec summary h2 { font: var(--t-small)/1.5 var(--font-mono); color: var(--text-muted); margin: 0 0 4px; letter-spacing: 0.02em; }
+  .sec-teaser { display: block; font-size: var(--t-subhead); line-height: 1.35; font-weight: 600; color: var(--text-primary);
+    transition: color .15s; }
+  .chev { width: 16px; height: 16px; margin-top: 4px; justify-self: end; stroke: var(--text-muted); fill: none; stroke-width: 1.6;
+    stroke-linecap: square; stroke-linejoin: miter; transition: transform .15s; }
   details.sec[open] .chev { transform: rotate(180deg); }
-  .sec-body { display: flow-root; padding: 16px 20px 4px; border-top: 1px solid var(--border); }
-  .table-wrap { overflow-x: auto; margin: 4px 0 16px; }
-  article .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+  .sec-body { display: flow-root; padding: 0 0 var(--s4) var(--margin-col); }
+  .table-wrap { overflow-x: auto; margin: var(--s1) 0 var(--s3); }
 
   /* the two boxes are highlight cards (site.css); only their lists need layout */
-  .keybox { margin: 32px 0 0; }
+  .keybox { margin: var(--s6) 0 0; }
   .keybox ul { list-style: none; padding: 0; margin: 0; }
-  .keybox li { margin: 0 0 8px; }
-  .keybox ol { list-style: decimal; padding-left: 22px; margin: 4px 0 0; }
+  .keybox li { margin: 0 0 var(--s1); }
+  .keybox ol { padding-left: 1.6em; margin: 4px 0 0; }
   .keybox ol li { margin: 0; }
+  .keybox .keyswitch { margin: var(--s2) 0 0; }
+  /* link to the dashboard: blue arrow and text, opens the dashboard dialog */
+  main a.dashlink { display: inline-flex; align-items: center; gap: var(--s1); font-weight: 600; text-decoration: none; }
+  .dashlink svg { flex: none; width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; }
+  .dashlink:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
-  /* figures inside a section: no card of their own (the section is the card) */
-  figure { margin: 20px 0 24px; }
-  figure .fig { overflow-x: auto; }
+  /* figures: full width of the text column, caption below in small type */
+  figure { margin: var(--s4) 0; }
+  figure .fig { overflow-x: auto; padding: var(--s2) 0; border-top: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
   figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
-  figcaption { margin-top: 8px; }
-  @media (min-width: 761px) { figure.side { float: right; width: 260px; margin: 4px 0 12px 28px; } }
+  figcaption { margin-top: var(--s1); max-width: var(--measure); }
+  @media (min-width: 761px) { figure.side { float: right; width: 248px; margin: 0 0 var(--s2) var(--s4); } }
   @media (max-width: 760px) { figure.side svg { max-width: 260px; } }
 
   /* diagrams: drawn with the page colours, so they follow light and dark mode */
-  .dg { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .dg { font-family: var(--font-sans); }
   .dg .box { fill: var(--surface-1); stroke: var(--text-primary); stroke-width: 1.2; }
   .dg .box.dash { stroke-dasharray: 4 3; }
   .dg .frame { fill: none; stroke: var(--text-primary); stroke-width: 1.2; }
@@ -60,7 +70,23 @@
   .marker-fill { fill: var(--text-primary); }
   .marker-fill-muted { fill: var(--text-muted); }
 
-  .legal { margin-top: 24px; }
+  .legal { margin-top: var(--s6); }
+
+  /* dashboard dialog: the dashboard page in a frame above the report */
+  dialog.dash { width: min(1040px, calc(100vw - 32px)); height: calc(100vh - 48px); max-width: none; max-height: none; padding: 0;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-0); color: var(--text-primary); overflow: hidden; }
+  dialog.dash[open] { display: flex; flex-direction: column; }
+  dialog.dash::backdrop { background: rgba(12, 14, 17, 0.55); }
+  .dash-bar { flex: none; display: flex; justify-content: flex-end; padding: var(--s1) var(--s2) 0; }
+  .dash-actions { display: flex; align-items: center; gap: var(--s2); }
+  .dash-actions a { font: var(--t-small)/1.5 var(--font-mono); color: var(--accent); }
+  .dash-close { font: var(--t-small)/1 var(--font-mono); min-width: 32px; min-height: 32px; color: var(--text-primary); background: transparent;
+    border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+  .dash-close:hover { color: var(--accent); border-color: var(--accent); }
+  .dash-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  dialog.dash iframe { flex: 1; width: 100%; border: 0; display: block; background: var(--surface-0); }
+  html.dash-open { overflow: hidden; }
+  @media (max-width: 760px) { dialog.dash { width: 100vw; height: 100dvh; border: 0; border-radius: 0; } }
 </style>
 </head>
 <body>
@@ -94,19 +120,14 @@
           <button type="button" id="theme"></button>
         </div>
       </div>
-      <a class="switch" href="dashboard.html">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        <span><b data-i18n="switch"></b><small data-i18n="switchMeta"></small></span>
-      </a>
     </div>
   </header>
 
   <!-- ============================== Deutsch ============================== -->
   <article lang="de" data-lang="de">
     <section class="card highlight keybox" aria-labelledby="glance-de">
-      <h2 id="glance-de">Auf einen Blick</h2>
+      <h2 id="glance-de"><span class="ph">Wie belastbar sind Ergebnisse aus der Zusammenarbeit mit Large&nbsp;Language&nbsp;Models</span> <span class="ph">und wie lassen sie sich unabhängig prüfen?</span></h2>
       <ul>
-        <li><b>Frage:</b> Wie belastbar sind Ergebnisse aus der Zusammenarbeit mit Large Language Models und wie lassen sie sich unabhängig prüfen?</li>
         <li><b>Vorgehen:</b>
           <ol>
             <li>Aufbau einer prototypischen Datenpipeline über API als Grundlage von Messreihen.</li>
@@ -117,12 +138,13 @@
             <li>Abschließend läuft das System unbeaufsichtigt mit Live-Marktdaten und simulierten Aufträgen.</li>
           </ol>
         </li>
-        <li><b>Ergebnis:</b> ein lauffähiges, geprüftes System, erstellt ohne Vorerfahrung in Python. KI-Werkzeuge ersetzten die fehlende Programmiererfahrung, nicht das Urteil aus der Ingenieurspraxis. <a href="dashboard.html">Hier zum Dashboard&nbsp;»</a></li>
+        <li><b>Ergebnis:</b> ein lauffähiges, geprüftes System, erstellt ohne Vorerfahrung in Python. KI-Werkzeuge ersetzten die fehlende Programmiererfahrung, nicht das Urteil aus der Ingenieurspraxis.</li>
       </ul>
+      <p class="keyswitch"><a class="dashlink" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-i18n="dashLink"></span></a></p>
     </section>
-    <p class="toggle-all"><button type="button" data-open="Alle aufklappen" data-close="Alle zuklappen">Alle aufklappen</button></p>
+    <p class="toggle-all" data-label="Abschnitte"><button type="button" data-open="Alle aufklappen" data-close="Alle zuklappen">Alle aufklappen</button></p>
     <details class="sec" id="fragestellung">
-      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Fragestellung und Prüfrahmen</h2><span class="sec-teaser">Wie belastbar sind Ergebnisse, die in der Zusammenarbeit mit aktuellen Large Language Models (LLMs) entstehen?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Fragestellung und Prüfrahmen</h2><span class="sec-teaser">Wie belastbar sind Ergebnisse, die in der Zusammenarbeit mit aktuellen Large&nbsp;Language&nbsp;Models (LLMs) entstehen?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Viele Aufgaben, die einem LLM im Chat gestellt werden, liefern Antworten, die zunächst belastbar wirken. Ob sie halten, zeigt sich erst bei gezielter Prüfung. Bis dahin bleiben Halluzinationen, also plausibel formulierte, aber erfundene Inhalte, verborgen. Die erste methodische Entscheidung betraf daher den Prüfrahmen, nicht die Aufgabe. Gewählt wurde Softwareentwicklung, weil Quellcode falsifizierbar ist: Eine falsche Antwort bricht dort schnell und ohne gezielte Suche. Ein erfundener Variablenname wird bereits im Editor markiert oder scheitert spätestens bei der Ausführung.</p>
       <p>Daraus ergibt sich eine Staffel von Prüfinstanzen. Jede erfasst eine Fehlerklasse, die der vorigen verborgen bleibt.</p>
@@ -137,7 +159,7 @@
           <tr><td>Simulationsbetrieb</td><td>Fehler im Zusammenspiel aller Komponenten unter Live-Bedingungen</td><td>laufender Betrieb</td></tr>
         </tbody>
       </table></div>
-      <p>Die ersten drei Instanzen prüfen ohne Zusatzaufwand, jedoch nur die Lauffähigkeit. Eine Restlücke bleibt: Selten durchlaufene Pfade wie Fehlerbehandlung und Abbruch werden erst ausgeführt, wenn der Fall eintritt und mussten gezielt geprüft werden. Äquivalenztest und Messung wurden eigens entwickelt; sie bilden den eigentlichen Ertrag des Projekts. Übergeordnet prüft der Simulationsbetrieb das Gesamtsystem unter Live-Bedingungen (Abschnitt 4).</p>
+      <p>Die ersten drei Instanzen prüfen ohne Zusatzaufwand, jedoch nur die Lauffähigkeit. Eine Restlücke bleibt: Selten durchlaufene Pfade wie Fehlerbehandlung und Abbruch werden erst ausgeführt, wenn der Fall eintritt und mussten gezielt geprüft werden. Äquivalenztest und Messung wurden eigens entwickelt; sie bilden den eigentlichen Ertrag des Projekts. Übergeordnet prüft der Simulationsbetrieb das Gesamtsystem unter Live-Bedingungen (Abschnitt&nbsp;4).</p>
       <p>Als Domäne dient die regelbasierte Kapitalanlage: Auswertung von Marktdaten und die Ableitung von Kauf- und Verkaufsentscheidungen. Sie ist hinreichend komplex und liefert objektiv messbare Ergebnisse: Jede Entscheidung des Systems lässt sich an historischen Marktdaten nachträglich nach Rendite und Risiko bewerten.</p>
       </div>
     </details>
@@ -147,7 +169,7 @@
       <p>In der ersten Projektphase prüften drei LLMs unterschiedlicher Anbieter wechselseitig ihre Ergebnisse. Modelle unterschiedlicher Herkunft machen teilweise unterschiedliche Fehler. Ein Fehler, den zwei von drei Modellen nicht teilen, wird sichtbar. Die Annahme gilt nur eingeschränkt, da LLMs auf ähnlichen Daten trainiert sind und korreliert irren können. Diesen Fall fangen die nachgelagerten Prüfinstanzen ab. Die methodische Frage lautete damit nicht, ob ein Modell irrt, sondern wie bei Widerspruch oder Zweifel entschieden wird.</p>
       <figure>
         <div class="fig" data-fig="1"></div>
-        <figcaption><b>Abb. 1: Regelkreis der ersten Projektphase.</b> Innerhalb des Kreises greift der Autor über die Rückfrage ein. Referenzstand und Abnahmekriterien legt er außerhalb des Kreises fest; auf ihrer Grundlage entscheidet er über Implementierung oder Zurückweisung.</figcaption>
+        <figcaption><b>Abb.&nbsp;1: Regelkreis der ersten Projektphase.</b> Innerhalb des Kreises greift der Autor über die Rückfrage ein. Referenzstand und Abnahmekriterien legt er außerhalb des Kreises fest; auf ihrer Grundlage entscheidet er über Implementierung oder Zurückweisung.</figcaption>
       </figure>
       <p>Widersprüche und Zweifel an einer Antwort wurden durch gezielte Rückfragen geklärt, nicht durch Autorität. Ein Modell, das eine Begründung liefern muss, legt offen, worauf seine Antwort beruht. Die Rückfragen formulierte der Autor und steuerte damit die Richtung.</p>
       <p>Als weiteres Werkzeug wurde im Projektverlauf das Prompt-Engineering angelernt, die gezielte Formulierung von Aufträgen an das Modell. Ein belastbarer Auftrag legt Kontext, Randbedingungen und Abnahmekriterien vor der Bearbeitung fest. Er benennt, was innerhalb dieses Rahmens zu erarbeiten ist, und ebenso ausdrücklich, was nicht zu erarbeiten ist.</p>
@@ -161,7 +183,7 @@
       <p>Der Design-Freeze legte fest, wogegen künftig gemessen wird. Verglichen wird anhand von Jahresrendite und maximalem Drawdown, also dem größten Rückgang vom Höchststand. Da beide Kennzahlen vom Basiswert unabhängig sind, dient der Referenzstand auch als Maßstab für Ansätze in anderen Anlageklassen. Daraus folgte die Regel für den weiteren Projektverlauf: Jede Idee, die den Referenzstand nicht übertrifft, wird zurückgewiesen, unabhängig vom investierten Aufwand.</p>
       <figure>
         <div class="fig" data-fig="2"></div>
-        <figcaption><b>Abb. 2: Entscheidungstor.</b> Der Regelfall ist die Zurückweisung.</figcaption>
+        <figcaption><b>Abb.&nbsp;2: Entscheidungstor.</b> Der Regelfall ist die Zurückweisung.</figcaption>
       </figure>
       <p>Eine feste Referenz entzieht Entscheidungen der Einzelfallverhandlung nach Aufwand oder Präferenz. Sie adressiert das Kernrisiko KI-gestützter Entwicklung: Ein LLM liefert auf Anforderung jederzeit eine weitere Variante und ohne Abbruchkriterium entsteht Aktivität ohne Fortschritt.</p>
       </div>
@@ -174,7 +196,7 @@
       <p>Insgesamt durchlief die Codebasis drei Strukturstufen. Aus der Einzeldatei wurde zunächst ein modularer Monolith: weiterhin eine einzige Anwendung, intern nach Aufgabenbereichen in Module zerlegt, aber auf genau ein Vorhaben zugeschnitten. Daraus entstand das Framework, dessen Kern vom konkreten Vorhaben gelöst ist; eine Strategie ist dort nur noch ein austauschbares Profil. Der Bruch zwischen beiden Stufen liegt nicht in der Zahl der Module, sondern darin, wofür der Code gilt: Der Monolith ordnet ein einzelnes Programm, das Framework macht seinen Kern für weitere Vorhaben wiederverwendbar.</p>
       <figure>
         <div class="fig" data-fig="3"></div>
-        <figcaption><b>Abb. 3: Drei Strukturstufen der Codebasis.</b> Stufe 1 und 2 unterscheiden sich in der inneren Ordnung, nicht im Geltungsbereich: Beide umfasst derselbe äußere Rahmen, also ein Vorhaben. In Stufe 3 entfällt dieser Rahmen; aus dem gemeinsamen Kern gehen die Profile hervor.</figcaption>
+        <figcaption><b>Abb.&nbsp;3: Drei Strukturstufen der Codebasis.</b> Stufe&nbsp;1&nbsp;und&nbsp;2 unterscheiden sich in der inneren Ordnung, nicht im Geltungsbereich: Beide umfasst derselbe äußere Rahmen, also ein Vorhaben. In Stufe&nbsp;3 entfällt dieser Rahmen; aus dem gemeinsamen Kern gehen die Profile hervor.</figcaption>
       </figure>
       <p>Um auszuschließen, dass bei diesen Umstrukturierungen Verhalten verloren ging, standen modellgestütztes Code-Review, eine Testsammlung mit Sollwerten und der vollständige Abgleich der Entscheidungsfolge gegen den Referenzstand zur Wahl. Kriterium war Robustheit gegenüber Unaufmerksamkeit bei vertretbarem Pflegeaufwand: Ein Review findet keine unerwarteten Fehler, eine Testsammlung verlangt für jede neue Regel neue Sollwerte.</p>
       <p>Entschieden wurde für den Äquivalenztest. Die umstrukturierte Logik muss über den gesamten Zeitraum exakt dieselbe Entscheidungsfolge erzeugen wie die Referenz, bei null zulässigen Abweichungen. Der Test selbst liefert eine einzelne Kennzahl und läuft ohne Netzwerk, Konto oder Zugangsdaten. Er fungiert seither als Freigabetor: Bei Abweichung geht nichts in Betrieb, jedes fixierte Vorhaben besitzt einen eigenen Sperrtest und gewollte Verhaltensänderungen erfordern eine neue Versionskennung und eine neue Prüfung.</p>
@@ -186,26 +208,26 @@
       <div class="sec-body">
       <figure class="side">
         <div class="fig" data-fig="4"></div>
-        <figcaption><b>Abb. 4: Schichtenmodell.</b> Abbruch- und Ausführungspfad sind gleichrangig ausgelegt.</figcaption>
+        <figcaption><b>Abb.&nbsp;4: Schichtenmodell.</b> Abbruch- und Ausführungspfad sind gleichrangig ausgelegt.</figcaption>
       </figure>
-      <p>Das Framework trennt drei Abstraktionen (Abb. 4): Der Marktzugang kapselt alles Anlageklassenspezifische wie Datenabruf, Auftragsweg und Gebührenmodell; die Entscheidungslogik ist austauschbar; das Profil verbindet beide mit Risiko- und Betriebsvorgaben. Ein weiteres Vorhaben braucht damit nur ein neues Profil, der gemeinsame Kern bleibt unberührt.</p>
+      <p>Das Framework trennt drei Abstraktionen (Abb.&nbsp;4): Der Marktzugang kapselt alles Anlageklassenspezifische wie Datenabruf, Auftragsweg und Gebührenmodell; die Entscheidungslogik ist austauschbar; das Profil verbindet beide mit Risiko- und Betriebsvorgaben. Ein weiteres Vorhaben braucht damit nur ein neues Profil, der gemeinsame Kern bleibt unberührt.</p>
       <p>Die Aggregation der Kursdaten liegt in einem einzigen Modul, das Prüfumgebung, Laufzeit und Statusabfrage gemeinsam nutzen. Eine Prüfumgebung, die anders rechnet als der Betrieb, misst nur sich selbst.</p>
       <p>Der prüfende, begrenzende und protokollierende Anteil des Systems ist größer als der entscheidende. Schutzfunktionen greifen nur in Ausnahmezuständen, da jeder Eingriff im Normalbetrieb den Äquivalenztest entwerten würde. Getestet wird daher das Auslösen im Ernstfall ebenso wie die Ruhe im Regelfall. Die Alarmierung ist redundant: Ein unabhängiger externer Dienst erwartet regelmäßige Lebenszeichen, denn bei einem Prozessausfall kann sich das System nicht mehr selbst melden.</p>
       </div>
     </details>
     <details class="sec" id="muster">
-      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>Das Muster über alle Messreihen</h2><span class="sec-teaser">Warum trug keiner von 19 Signalansätzen, aber 8 von 13 Ansätzen zur Depotzusammensetzung?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>Das Muster über alle Messreihen</h2><span class="sec-teaser">Warum trug keiner von 19&nbsp;Signalansätzen, aber 8&nbsp;von&nbsp;13&nbsp;Ansätzen zur Depotzusammensetzung?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Nachträglich nach Fragestellung klassifiziert, zerfallen alle Prüfungen in zwei Klassen mit gegensätzlicher Bilanz. Als tragend gilt ein Ansatz, der den Referenzstand nach Kosten und Steuern bei Jahresrendite und maximalem Drawdown übertrifft. Die Messzeiträume reichen je nach Datenverfügbarkeit bis 1972 zurück.</p>
       <div class="table-wrap"><table>
         <thead><tr><th>Fragestellung</th><th>geprüfte Ansätze</th><th class="num">tragende Ergebnisse</th></tr></thead>
         <tbody>
           <tr><td>Wann handeln? (berechnetes Handelssignal)</td><td>19 über elf Anlageklassen</td><td class="num">0</td></tr>
-          <tr><td>Wie viel, wie halten? (Zusammensetzung, Gewichtung, Haltedauer)</td><td>13 zur Depotzusammensetzung</td><td class="num">8</td></tr>
+          <tr><td>Wie viel, wie halten? (Zusammensetzung, Gewichtung, Haltedauer)</td><td>13&nbsp;zur Depotzusammensetzung</td><td class="num">8</td></tr>
         </tbody>
       </table></div>
-      <p>Die Klassifikation wurde nach Abschluss der Messungen gebildet, nicht vorab festgelegt. Das Muster ist daher als Beobachtung zu lesen, nicht als geprüfte Hypothese. Der Referenzstand selbst entstand vor dieser Zählung und ist nicht Teil der 19 Signalansätze.</p>
-      <p>Dass acht Ansätze tragen und dennoch keine neue Referenz entstand, hat einen einfachen Grund: Das Entscheidungstor aus Abschnitt 3 gilt für die Handelslogik. Die tragenden Ergebnisse betreffen dagegen die Zusammensetzung des Depots; vier davon sind dort heute umgesetzt.</p>
+      <p>Die Klassifikation wurde nach Abschluss der Messungen gebildet, nicht vorab festgelegt. Das Muster ist daher als Beobachtung zu lesen, nicht als geprüfte Hypothese. Der Referenzstand selbst entstand vor dieser Zählung und ist nicht Teil der 19&nbsp;Signalansätze.</p>
+      <p>Dass acht Ansätze tragen und dennoch keine neue Referenz entstand, hat einen einfachen Grund: Das Entscheidungstor aus Abschnitt&nbsp;3 gilt für die Handelslogik. Die tragenden Ergebnisse betreffen dagegen die Zusammensetzung des Depots; vier davon sind dort heute umgesetzt.</p>
       <p>Die Ursache des Musters ist systematisch. Untersucht wurde unter den steuerlichen Rahmenbedingungen für Privatpersonen in Deutschland, in denen zwei Regeln gegeneinander wirken:</p>
       <ol>
         <li>Für einen Teil der Anlageklassen sind Gewinne nach einer Mindesthaltedauer steuerfrei, was Halten begünstigt.</li>
@@ -219,7 +241,7 @@
       <summary><span class="sec-nr">7</span><span class="sec-head"><h2>Zwei Ablehnungen im Detail</h2><span class="sec-teaser">Warum wurden eine Verlustbremse und die strengste Prüfung auf Überanpassung bewusst verworfen?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p><b>Entfernung einer hergeleiteten Schutzfunktion.</b> Im Rahmen der Vorbereitung auf den Echtbetrieb war eine harte Verlustbremse implementiert. Ungewöhnlich hohe Verluste deuten auf einen Fehler oder ein unvorhergesehenes Ereignis hin. Die ausgelöste Bremse sperrt Neueinstiege bis zur manuellen Freigabe nach erfolgreicher Fehlersuche und -behebung.</p>
-      <p>Für eine Schutzfunktion gilt das Kriterium aus Abschnitt 5: Ruhe im Regelfall, Auslösen im Ausnahmefall. Daran gemessen fiel sie wider Erwarten aus drei Gründen durch:</p>
+      <p>Für eine Schutzfunktion gilt das Kriterium aus Abschnitt&nbsp;5: Ruhe im Regelfall, Auslösen im Ausnahmefall. Daran gemessen fiel sie wider Erwarten aus drei Gründen durch:</p>
       <ol>
         <li>„Ungewöhnlich“ ist nicht bestimmbar: Auf simulierten Ersatzpfaden lag der größte historische Rückgang in der günstigen Hälfte der Verteilung, nicht an ihrem Rand. Jede Schwelle wäre eine Wette auf den nächsten Marktzyklus.</li>
         <li>Die Bremse greift nie als Erste: Technische Fehler erkennt ein Abgleich zwischen geplantem und realem Zustand binnen Tagen, die Bremse nach Monaten oder nie.</li>
@@ -229,12 +251,12 @@
       <p><b>Verzicht auf die Walk-Forward-Analyse beim Referenzstand.</b> Die strengste Prüfung auf Overfitting, also Überanpassung an historische Daten, wählt die Parameter auf einem Zeitfenster und bewertet sie nur auf dem folgenden, ungesehenen. Ausgerechnet beim Referenzstand ließ sie sich nicht anwenden: Seine Haltedauer ist die längste im Projekt, über mehrere Jahre lagen nur etwa zehn Signale vor und je Fenster bliebe davon eine Handvoll, so aussagekräftig wie eine Münze nach drei Würfen. Geprüft wird dort stattdessen ein Raster benachbarter Einstellungen über einen langen Zeitraum: Robust ist, was über den gesamten Bereich stabil bleibt, während ein Spitzenwert inmitten schwacher Nachbarn als Warnsignal gilt. Wo die Datenbasis es trägt, bleibt die Walk-Forward-Analyse das Mittel der Wahl.</p>
       <figure>
         <div class="fig" data-fig="5"></div>
-        <figcaption><b>Abb. 5: Zufallsfund oder Plateau?</b> Schematisch, keine Messwerte. Jedes Feld ist eine Kombination aus der Länge des gleitenden Durchschnitts und der Breite des Bandes um ihn; je dunkler, desto höher die Rendite je Einheit Rückgang (MAR) im Backtest. Links ein Spitzenwert inmitten schwacher Nachbarn: vermutlich Überanpassung. Rechts ein breiter, stabiler Bereich: robust, auch wenn der Bestwert niedriger liegt.</figcaption>
+        <figcaption><b>Abb.&nbsp;5: Zufallsfund oder Plateau?</b> Schematisch, keine Messwerte. Jedes Feld ist eine Kombination aus der Länge des gleitenden Durchschnitts und der Breite des Bandes um ihn; je dunkler, desto höher die Rendite je Einheit Rückgang (MAR) im Backtest. Links ein Spitzenwert inmitten schwacher Nachbarn: vermutlich Überanpassung. Rechts ein breiter, stabiler Bereich: robust, auch wenn der Bestwert niedriger liegt.</figcaption>
       </figure>
       </div>
     </details>
     <details class="sec" id="ergebnis">
-      <summary><span class="sec-nr">8</span><span class="sec-head"><h2>Ergebnis und Übertragbarkeit</h2><span class="sec-teaser">Was haben die KI-Werkzeuge ersetzt und was nicht?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">8</span><span class="sec-head"><h2>Ergebnis und Übertragbarkeit</h2><span class="sec-teaser">Was haben die <span class="nw">KI-Werkzeuge</span> ersetzt und was nicht?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Die Ausgangsfrage ist durch einen Existenznachweis beantwortet: ein lauffähiges und geprüftes System, erstellt ohne Vorerfahrung in Python, in der Arbeit mit Programmierschnittstellen oder in der Versionsverwaltung. Das Modell ersetzte die fehlende Programmiererfahrung, nicht das Urteil. Dieses kam aus der Prüfpraxis der Ingenieursarbeit: Referenzstand, Abnahmekriterien, Freigabetor. Ohne sie entsteht mit denselben Werkzeugen lauffähiger Code, der nichts belegt.</p>
       </div>
@@ -242,10 +264,10 @@
     <section class="card highlight keybox" aria-labelledby="transfer-de">
       <h2 id="transfer-de">Übertragbarkeit</h2>
       <ul>
-        <li><b>Kriterien vor Umsetzung:</b> Abnahmekriterien und Referenzstand stehen fest, bevor gebaut wird. Der Regelfall ist die Zurückweisung (Abschnitte 3 und 6).</li>
-        <li><b>Plattformdenken:</b> ein geprüfter gemeinsamer Kern, neue Vorhaben als austauschbare Profile statt neuem Ablaufcode (Abschnitte 4 und 5).</li>
-        <li><b>Schutzfunktionen mit Augenmaß:</b> Eine Verlustbremse wurde verworfen, weil Fehlalarme den Betrieb blockieren. Empfohlen wird stattdessen ein Soll-Ist-Abgleich ohne Eingriff (Abschnitt 7).</li>
-        <li><b>Randbedingungen zuerst:</b> Externe Rahmenbedingungen grenzen den Lösungsraum ein, bevor Code entsteht (Abschnitt 6).</li>
+        <li><b>Kriterien vor Umsetzung:</b> Abnahmekriterien und Referenzstand stehen fest, bevor gebaut wird. Der Regelfall ist die Zurückweisung (Abschnitte&nbsp;3&nbsp;und&nbsp;6).</li>
+        <li><b>Plattformdenken:</b> ein geprüfter gemeinsamer Kern, neue Vorhaben als austauschbare Profile statt neuem Ablaufcode (Abschnitte&nbsp;4&nbsp;und&nbsp;5).</li>
+        <li><b>Schutzfunktionen mit Augenmaß:</b> Eine Verlustbremse wurde verworfen, weil Fehlalarme den Betrieb blockieren. Empfohlen wird stattdessen ein Soll-Ist-Abgleich ohne Eingriff (Abschnitt&nbsp;7).</li>
+        <li><b>Randbedingungen zuerst:</b> Externe Rahmenbedingungen grenzen den Lösungsraum ein, bevor Code entsteht (Abschnitt&nbsp;6).</li>
       </ul>
     </section>
   </article>
@@ -253,9 +275,8 @@
   <!-- ============================== English ============================== -->
   <article lang="en" data-lang="en" hidden>
     <section class="card highlight keybox" aria-labelledby="glance-en">
-      <h2 id="glance-en">At a glance</h2>
+      <h2 id="glance-en"><span class="ph">How reliable are results from collaboration with large&nbsp;language&nbsp;models,</span> <span class="ph">and how can they be verified independently?</span></h2>
       <ul>
-        <li><b>Question:</b> How reliable are results from collaboration with large language models, and how can they be verified independently?</li>
         <li><b>Approach:</b>
           <ol>
             <li>Building a prototype data pipeline via API as the basis for measurement series.</li>
@@ -266,12 +287,13 @@
             <li>Finally, the system runs unattended with live market data and simulated orders.</li>
           </ol>
         </li>
-        <li><b>Result:</b> a working, tested system, built without prior experience in Python. AI tools replaced the missing programming experience, not the judgement from engineering practice. <a href="dashboard.html">To the dashboard&nbsp;»</a></li>
+        <li><b>Result:</b> a working, tested system, built without prior experience in Python. AI tools replaced the missing programming experience, not the judgement from engineering practice.</li>
       </ul>
+      <p class="keyswitch"><a class="dashlink" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-i18n="dashLink"></span></a></p>
     </section>
-    <p class="toggle-all"><button type="button" data-open="Expand all" data-close="Collapse all">Expand all</button></p>
+    <p class="toggle-all" data-label="Sections"><button type="button" data-open="Expand all" data-close="Collapse all">Expand all</button></p>
     <details class="sec" id="question">
-      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Research question and test framework</h2><span class="sec-teaser">How reliable are results produced in collaboration with current large language models (LLMs)?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Research question and test framework</h2><span class="sec-teaser">How reliable are results produced in collaboration with current large&nbsp;language&nbsp;models (LLMs)?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Many tasks put to an LLM in a chat produce answers that seem reliable at first. Whether they hold up only becomes clear under targeted testing. Until then, hallucinations, that is plausibly worded but invented content, remain hidden. The first methodological decision therefore concerned the test framework, not the task. Software development was chosen because source code is falsifiable: a wrong answer breaks quickly there, without any targeted search. An invented variable name is already flagged in the editor or fails at the latest when the code runs.</p>
       <p>This results in a sequence of test stages. Each one catches a class of errors that remains hidden from the previous one.</p>
@@ -286,7 +308,7 @@
           <tr><td>Simulated operation</td><td>errors in the interaction of all components under live conditions</td><td>ongoing operation</td></tr>
         </tbody>
       </table></div>
-      <p>The first three stages test without additional effort, but only whether the code runs. A residual gap remains: rarely executed paths such as error handling and aborts only run when the case occurs and had to be tested specifically. The equivalence test and the measurement were developed for this purpose; they are the actual yield of the project. Above them, simulated operation tests the overall system under live conditions (section 4).</p>
+      <p>The first three stages test without additional effort, but only whether the code runs. A residual gap remains: rarely executed paths such as error handling and aborts only run when the case occurs and had to be tested specifically. The equivalence test and the measurement were developed for this purpose; they are the actual yield of the project. Above them, simulated operation tests the overall system under live conditions (section&nbsp;4).</p>
       <p>The domain is rule-based investing: evaluating market data and deriving buy and sell decisions. It is sufficiently complex and delivers objectively measurable results: every decision of the system can be assessed afterwards against historical market data in terms of return and risk.</p>
       </div>
     </details>
@@ -296,7 +318,7 @@
       <p>In the first project phase, three LLMs from different providers cross-checked each other's results. Models of different origin partly make different mistakes. An error that two of three models do not share becomes visible. This assumption holds only to a limited extent, since LLMs are trained on similar data and can be wrong in correlated ways. The downstream test stages catch this case. The methodological question was therefore not whether a model is wrong, but how to decide in case of contradiction or doubt.</p>
       <figure>
         <div class="fig" data-fig="1"></div>
-        <figcaption><b>Fig. 1: Control loop of the first project phase.</b> Within the loop, the author intervenes through the follow-up question. He sets the reference version and acceptance criteria outside the loop; on that basis he decides between implementation and rejection.</figcaption>
+        <figcaption><b>Fig.&nbsp;1: Control loop of the first project phase.</b> Within the loop, the author intervenes through the follow-up question. He sets the reference version and acceptance criteria outside the loop; on that basis he decides between implementation and rejection.</figcaption>
       </figure>
       <p>Contradictions and doubts about an answer were resolved through targeted follow-up questions, not through authority. A model that has to give reasons discloses what its answer is based on. The author formulated the follow-up questions and thereby set the direction.</p>
       <p>As a further tool, prompt engineering was learned during the project: the deliberate wording of tasks for the model. A reliable task defines context, constraints and acceptance criteria before the work starts. It states what is to be worked out within this frame and, just as explicitly, what is not.</p>
@@ -310,7 +332,7 @@
       <p>The design freeze defined what all future work is measured against. The comparison uses annual return and maximum drawdown, that is the largest decline from a peak. Since both figures are independent of the underlying asset, the reference version also serves as the benchmark for approaches in other asset classes. This gave the rule for the rest of the project: every idea that does not beat the reference version is rejected, regardless of the effort invested.</p>
       <figure>
         <div class="fig" data-fig="2"></div>
-        <figcaption><b>Fig. 2: Decision gate.</b> Rejection is the normal case.</figcaption>
+        <figcaption><b>Fig.&nbsp;2: Decision gate.</b> Rejection is the normal case.</figcaption>
       </figure>
       <p>A fixed reference takes decisions out of case-by-case negotiation based on effort or preference. It addresses the core risk of AI-assisted development: on request, an LLM will always deliver another variant, and without a stopping criterion the result is activity without progress.</p>
       </div>
@@ -323,7 +345,7 @@
       <p>Overall, the codebase went through three structural stages. The single file first became a modular monolith: still a single application, split internally into modules by area of responsibility, but tailored to exactly one project. From this emerged the framework, whose core is detached from the specific project; a strategy there is merely an interchangeable profile. The break between the two stages lies not in the number of modules, but in what the code applies to: the monolith organises a single program, the framework makes its core reusable for further projects.</p>
       <figure>
         <div class="fig" data-fig="3"></div>
-        <figcaption><b>Fig. 3: Three structural stages of the codebase.</b> Stages 1 and 2 differ in their internal order, not in their scope: both are enclosed by the same outer frame, that is one project. In stage 3 this frame disappears; the profiles emerge from the shared core.</figcaption>
+        <figcaption><b>Fig.&nbsp;3: Three structural stages of the codebase.</b> Stages&nbsp;1&nbsp;and&nbsp;2 differ in their internal order, not in their scope: both are enclosed by the same outer frame, that is one project. In stage&nbsp;3 this frame disappears; the profiles emerge from the shared core.</figcaption>
       </figure>
       <p>To rule out that behaviour was lost during these restructurings, the options were model-assisted code review, a test suite with expected values and a complete comparison of the decision sequence against the reference version. The criterion was robustness against inattention at a reasonable maintenance effort: a review does not find unexpected errors, and a test suite requires new expected values for every new rule.</p>
       <p>The decision went to the equivalence test. Over the entire period, the restructured logic must produce exactly the same sequence of decisions as the reference, with zero permitted deviations. The test itself delivers a single figure and runs without network, account or credentials. Since then it has acted as a release gate: if there is a deviation, nothing goes into operation, every frozen project has its own lock test, and intended changes in behaviour require a new version identifier and a new test.</p>
@@ -335,26 +357,26 @@
       <div class="sec-body">
       <figure class="side">
         <div class="fig" data-fig="4"></div>
-        <figcaption><b>Fig. 4: Layer model.</b> The abort path and the execution path are designed as equals.</figcaption>
+        <figcaption><b>Fig.&nbsp;4: Layer model.</b> The abort path and the execution path are designed as equals.</figcaption>
       </figure>
-      <p>The framework separates three abstractions (Fig. 4): market access encapsulates everything specific to an asset class, such as data retrieval, order routing and fee model; the decision logic is interchangeable; the profile connects both with risk and operating rules. Another project therefore only needs a new profile, and the shared core remains untouched.</p>
+      <p>The framework separates three abstractions (Fig.&nbsp;4): market access encapsulates everything specific to an asset class, such as data retrieval, order routing and fee model; the decision logic is interchangeable; the profile connects both with risk and operating rules. Another project therefore only needs a new profile, and the shared core remains untouched.</p>
       <p>The aggregation of price data sits in a single module that the test environment, the runtime and the status query all use. A test environment that calculates differently from the live system only measures itself.</p>
       <p>The part of the system that checks, limits and logs is larger than the part that decides. Protective functions only intervene in exceptional states, since any intervention in normal operation would invalidate the equivalence test. Both are therefore tested: triggering in an emergency and staying quiet in the normal case. Alerting is redundant: an independent external service expects regular signs of life, because if the process fails, the system can no longer report itself.</p>
       </div>
     </details>
     <details class="sec" id="pattern">
-      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>The pattern across all measurement series</h2><span class="sec-teaser">Why did none of 19 signal approaches hold up, while 8 of 13 approaches on portfolio composition did?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>The pattern across all measurement series</h2><span class="sec-teaser">Why did none of 19&nbsp;signal approaches hold up, while 8&nbsp;of&nbsp;13&nbsp;approaches on portfolio composition did?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Classified afterwards by research question, all tests fall into two classes with opposite results. An approach counts as viable if it beats the reference version after costs and taxes in both annual return and maximum drawdown. Depending on data availability, the measurement periods go back as far as 1972.</p>
       <div class="table-wrap"><table>
         <thead><tr><th>Question</th><th>approaches tested</th><th class="num">viable results</th></tr></thead>
         <tbody>
           <tr><td>When to act? (calculated trading signal)</td><td>19 across eleven asset classes</td><td class="num">0</td></tr>
-          <tr><td>How much, how to hold? (composition, weighting, holding period)</td><td>13 on portfolio composition</td><td class="num">8</td></tr>
+          <tr><td>How much, how to hold? (composition, weighting, holding period)</td><td>13&nbsp;on portfolio composition</td><td class="num">8</td></tr>
         </tbody>
       </table></div>
-      <p>The classification was made after the measurements were completed, not defined in advance. The pattern should therefore be read as an observation, not as a tested hypothesis. The reference version itself was created before this count and is not one of the 19 signal approaches.</p>
-      <p>That eight approaches are viable and yet no new reference emerged has a simple reason: the decision gate from section 3 applies to the trading logic. The viable results, by contrast, concern the composition of the portfolio; four of them are implemented there today.</p>
+      <p>The classification was made after the measurements were completed, not defined in advance. The pattern should therefore be read as an observation, not as a tested hypothesis. The reference version itself was created before this count and is not one of the 19&nbsp;signal approaches.</p>
+      <p>That eight approaches are viable and yet no new reference emerged has a simple reason: the decision gate from section&nbsp;3 applies to the trading logic. The viable results, by contrast, concern the composition of the portfolio; four of them are implemented there today.</p>
       <p>The cause of the pattern is systematic. The study was carried out under the tax framework for private individuals in Germany, in which two rules work against each other:</p>
       <ol>
         <li>For some asset classes, gains are tax-free after a minimum holding period, which favours holding.</li>
@@ -368,7 +390,7 @@
       <summary><span class="sec-nr">7</span><span class="sec-head"><h2>Two rejections in detail</h2><span class="sec-teaser">Why were a loss brake and the strictest test for overfitting deliberately rejected?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p><b>Removal of a derived protective function.</b> As part of the preparation for real operation, a hard loss brake had been implemented. Unusually high losses point to an error or an unforeseen event. Once triggered, the brake blocks new entries until manual release after successful troubleshooting and fixing.</p>
-      <p>A protective function is subject to the criterion from section 5: quiet in the normal case, triggering in the exceptional case. Measured against this, it failed, contrary to expectations, for three reasons:</p>
+      <p>A protective function is subject to the criterion from section&nbsp;5: quiet in the normal case, triggering in the exceptional case. Measured against this, it failed, contrary to expectations, for three reasons:</p>
       <ol>
         <li>“Unusual” cannot be determined: on simulated alternative paths, the largest historical decline lay in the favourable half of the distribution, not at its edge. Any threshold would be a bet on the next market cycle.</li>
         <li>The brake never acts first: a comparison between the planned and the actual state detects technical errors within days, the brake after months or never.</li>
@@ -378,7 +400,7 @@
       <p><b>Doing without walk-forward analysis for the reference version.</b> The strictest test for overfitting, that is excessive fitting to historical data, selects the parameters on one time window and evaluates them only on the following, unseen one. Of all places, it could not be applied to the reference version: its holding period is the longest in the project, over several years there were only about ten signals, and each window would be left with a handful, about as meaningful as a coin after three tosses. Instead, a grid of neighbouring settings is tested there over a long period: what remains stable across the whole range is robust, while a peak amid weak neighbours counts as a warning sign. Where the data base allows it, walk-forward analysis remains the method of choice.</p>
       <figure>
         <div class="fig" data-fig="5"></div>
-        <figcaption><b>Fig. 5: Chance find or plateau?</b> Schematic, no measured values. Each cell is a combination of the length of the moving average and the width of the band around it; the darker, the higher the return per unit of decline (MAR) in the backtest. Left, a peak amid weak neighbours: probably overfitting. Right, a broad, stable area: robust, even if the best value is lower.</figcaption>
+        <figcaption><b>Fig.&nbsp;5: Chance find or plateau?</b> Schematic, no measured values. Each cell is a combination of the length of the moving average and the width of the band around it; the darker, the higher the return per unit of decline (MAR) in the backtest. Left, a peak amid weak neighbours: probably overfitting. Right, a broad, stable area: robust, even if the best value is lower.</figcaption>
       </figure>
       </div>
     </details>
@@ -391,10 +413,10 @@
     <section class="card highlight keybox" aria-labelledby="transfer-en">
       <h2 id="transfer-en">Transferability</h2>
       <ul>
-        <li><b>Criteria before implementation:</b> acceptance criteria and reference version are fixed before anything is built. Rejection is the normal case (sections 3 and 6).</li>
-        <li><b>Platform thinking:</b> one tested shared core, new projects as interchangeable profiles instead of new process code (sections 4 and 5).</li>
-        <li><b>Protective functions with a sense of proportion:</b> a loss brake was dropped because false alarms block operation. A target/actual comparison without intervention is recommended instead (section 7).</li>
-        <li><b>Constraints first:</b> external framework conditions narrow the solution space before any code is written (section 6).</li>
+        <li><b>Criteria before implementation:</b> acceptance criteria and reference version are fixed before anything is built. Rejection is the normal case (sections&nbsp;3&nbsp;and&nbsp;6).</li>
+        <li><b>Platform thinking:</b> one tested shared core, new projects as interchangeable profiles instead of new process code (sections&nbsp;4&nbsp;and&nbsp;5).</li>
+        <li><b>Protective functions with a sense of proportion:</b> a loss brake was dropped because false alarms block operation. A target/actual comparison without intervention is recommended instead (section&nbsp;7).</li>
+        <li><b>Constraints first:</b> external framework conditions narrow the solution space before any code is written (section&nbsp;6).</li>
       </ul>
     </section>
   </article>
@@ -403,6 +425,16 @@
     <p data-i18n="isText"></p>
     <p data-i18n="isNotText"></p>
   </div>
+
+  <dialog class="dash" id="dash" aria-label="Dashboard">
+    <div class="dash-bar">
+      <div class="dash-actions">
+        <a href="dashboard.html" target="_blank" rel="noopener" data-i18n="dashNewTab"></a>
+        <button type="button" class="dash-close" id="dash-close" autofocus>✕</button>
+      </div>
+    </div>
+    <iframe id="dash-frame" title="Dashboard"></iframe>
+  </dialog>
 
   <footer>
     <a href="impressum.html" data-i18n="legal"></a>
@@ -418,11 +450,11 @@
 const T = {
   de: {
     title: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
-    h1: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
-    teaser: "Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage",
+    h1: '<span class="ph"><span class="nw">KI-gestützte</span> Entwicklung</span> <span class="ph">einer regelbasierten Softwareplattform in Python</span>',
+    teaser: '<span class="ph">Verifikation vor Implementierung:</span> <span class="ph">Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage</span>',
     byline: "Volker Wieben · Stand: Oktober 2026",
-    switch: "Zum Dashboard",
-    switchMeta: "Messwerte aus dem Simulationsbetrieb",
+    dashNewTab: "In neuem Tab öffnen ↗", close: "Schließen",
+    dashLink: "Zum Dashboard des Live-Simulationsbetriebs",
     legal: "Impressum &amp; Datenschutz",
     isText: "Dies ist ein privates, selbst finanziertes Entwicklungsprojekt und eine Arbeitsprobe für Methodik und Umsetzung.",
     isNotText: "Dies ist kein Angebot, keine Anlageberatung oder -empfehlung, keine Anleitung zur Nachbildung, keine Verwaltung von Fremdgeld. Vergangene Werte sind kein verlässlicher Indikator für künftige Ergebnisse.",
@@ -446,11 +478,11 @@ const T = {
   },
   en: {
     title: "AI-assisted development of a rule-based software platform in Python",
-    h1: "AI-assisted development of a rule-based software platform in Python",
-    teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
+    h1: '<span class="ph"><span class="nw">AI-assisted</span> development</span> <span class="ph">of a <span class="nw">rule-based</span> software platform in Python</span>',
+    teaser: '<span class="ph">Verification before implementation:</span> <span class="ph">method and <span class="nw">decision-making</span>, illustrated by <span class="nw">rule-based</span> investing</span>',
     byline: "Volker Wieben · As of October 2026",
-    switch: "To the dashboard",
-    switchMeta: "Measurements from simulated operation",
+    dashNewTab: "Open in new tab ↗", close: "Close",
+    dashLink: "To the dashboard of the live simulated operation",
     legal: "Legal notice &amp; Privacy",
     isText: "This is a private, self-funded development project and a work sample for method and implementation.",
     isNotText: "This is not an offer, not investment advice or a recommendation, not instructions for replication, not management of third-party money. Past figures are not a reliable indicator of future results.",
@@ -630,6 +662,33 @@ renderFigures();
 applyFs();
 applyText();
 openFromHash();
+
+// ---- dashboard dialog: the dashboard page in a frame; plain link to dashboard.html without JavaScript ----
+const dash = el("dash"), dashFrame = el("dash-frame");
+let dashKey = "";
+const settingsKey = () => [lang, theme, fsIdx].join("|");
+function openDash() {
+  if (!dash.showModal) { location.href = "dashboard.html"; return; }
+  // load on first open; reload when language, colour mode or text size changed since (the frame reads them on load)
+  if (dashKey !== settingsKey()) { dashFrame.src = "dashboard.html?embed"; dashKey = settingsKey(); }
+  el("dash-close").setAttribute("aria-label", T[lang].close); el("dash-close").title = T[lang].close;
+  document.documentElement.classList.add("dash-open");
+  dash.showModal();
+  if (location.hash !== "#dashboard") history.replaceState(null, "", "#dashboard");
+}
+function closeDash() { if (dash.open) dash.close(); }
+dash.addEventListener("close", () => {
+  document.documentElement.classList.remove("dash-open");
+  if (location.hash === "#dashboard") history.replaceState(null, "", location.pathname + location.search);
+});
+dash.addEventListener("click", e => { if (e.target === dash) closeDash(); });   // click on the dark backdrop
+el("dash-close").addEventListener("click", closeDash);
+addEventListener("message", e => { if (e.data === "binsho:close-dashboard" && e.source === dashFrame.contentWindow) closeDash(); });
+document.querySelectorAll('a.dashlink').forEach(a => a.addEventListener("click", e => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;   // new tab etc. stays a normal link
+  e.preventDefault(); openDash();
+}));
+if (location.hash === "#dashboard") openDash();
 </script>
 <script data-goatcounter="https://binsho.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -6,7 +6,12 @@
 <meta name="robots" content="noai, noimageai">
 <title>Dashboard · KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
 <meta name="description" content="Verifikation vor Implementierung: Praxisversuch und Arbeitsprobe von Volker Wieben. Messwerte aus dem Simulationsbetrieb, kein Finanzprodukt.">
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=8">
+<script>/* shown inside the study's dialog: index.html loads dashboard.html?embed */ if (new URLSearchParams(location.search).has("embed")) {
+  document.documentElement.classList.add("embed");
+  // Esc inside the frame closes the study's dialog
+  addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage("binsho:close-dashboard", "*"); });
+}</script>
 <style>
   /* dashboard only (type roles, cards and tables come from site.css): series colours, meta line, tiles, charts */
   .viz-root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #05a070; --bad: #b3261e; }
@@ -58,6 +63,10 @@
     .card.cmp { padding-left: 12px; padding-right: 12px; }
   }
   .legal { margin-top: 24px; }
+  /* embedded in the study's dialog: the dialog has its own title bar, the study its own footer */
+  .embed header, .embed footer, .embed .legal { display: none; }
+  .embed main { padding-top: var(--s1); padding-bottom: var(--s4); }
+  .embed .measured h2 { margin-top: 0; }
   .err { padding: 16px; border: 1px solid var(--bad); border-radius: var(--radius); color: var(--bad); }
 </style>
 </head>
@@ -146,14 +155,14 @@
 <script>
 const T = {
   en: {
-    h1: "AI-assisted development of a rule-based software platform in Python",
-    teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
+    h1: '<span class="ph"><span class="nw">AI-assisted</span> development</span> <span class="ph">of a <span class="nw">rule-based</span> software platform in Python</span>',
+    teaser: '<span class="ph">Verification before implementation:</span> <span class="ph">method and <span class="nw">decision-making</span>, illustrated by <span class="nw">rule-based</span> investing</span>',
     lead: "This dashboard shows the final test stage: unattended simulated operation.",
     study: "To the project study",
     studyMeta: "Method and decision-making",
     isText: "This is a private, self-funded development project and a work sample for method and implementation.",
     isNotText: "This is not an offer, not investment advice or a recommendation, not instructions for replication, not management of third-party money. Past figures are not a reliable indicator of future results.",
-    measured: "Measurements of the experiment",
+    measured: "Dashboard of the live simulated operation",
     measuredText: "What is measured is whether the derived portfolio strategy (“Binsho”) behaves in live operation as the backtest led to expect. The comparison indices serve as a comparison, not as a target.",
     growth: "Return",
     growthDesc: "Time-weighted, after trading commissions, before taxes, deposits removed.",
@@ -178,11 +187,10 @@ const T = {
       <ul>
         <li><b>Calmar ratio:</b> Relates the compound annual growth rate (CAGR) to the maximum loss (max drawdown). A higher value means more return per unit of decline. (Note: shown together with the CAGR in the corresponding tile after 12 months.)</li>
       </ul>`,
-    mOos: d => `All figures shown come from operation since ${d} (“out-of-sample”), after the strategy had been fully developed and fixed. Backtest data is neither shown nor mixed in. The comparison indices are held fully invested from the same day (buy-and-hold).`,
+    mOos: d => `All figures shown come from live simulated operation on a paper account since ${d} (“out-of-sample”), after the strategy had been fully developed and fixed. Backtest data is neither shown nor mixed in. The comparison indices are held fully invested from the same day (buy-and-hold).`,
     stale: "Data delayed",
     legal: "Legal notice &amp; Privacy",
     keyFigures: "Key figures",
-    paper: "Simulated operation (paper account)",
     since: (d, n) => `Since ${d} · ${n} days`, asOf: d => `Data as of ${d}`,
     twr: "Return (TWR)", sinceStart: "since start", vs: n => `vs ${n}`, excess: "Difference to index",
     maxDd: "Max drawdown", curDd: "Current drawdown", fromHigh: "from peak",
@@ -194,14 +202,14 @@ const T = {
     smaller: "Smaller text", larger: "Larger text", toDark: "Switch to dark mode", toLight: "Switch to light mode",
   },
   de: {
-    h1: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
-    teaser: "Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage",
+    h1: '<span class="ph"><span class="nw">KI-gestützte</span> Entwicklung</span> <span class="ph">einer regelbasierten Softwareplattform in Python</span>',
+    teaser: '<span class="ph">Verifikation vor Implementierung:</span> <span class="ph">Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage</span>',
     lead: "Dieses Dashboard zeigt die letzte Prüfinstanz: den unbeaufsichtigten Simulationsbetrieb.",
     study: "Zur Projektstudie",
     studyMeta: "Methodik und Entscheidungsfindung",
     isText: "Dies ist ein privates, selbst finanziertes Entwicklungsprojekt und eine Arbeitsprobe für Methodik und Umsetzung.",
     isNotText: "Dies ist kein Angebot, keine Anlageberatung oder -empfehlung, keine Anleitung zur Nachbildung, keine Verwaltung von Fremdgeld. Vergangene Werte sind kein verlässlicher Indikator für künftige Ergebnisse.",
-    measured: "Messwerte des Versuchs",
+    measured: "Dashboard des Live-Simulationsbetriebs",
     measuredText: "Gemessen wird, ob sich die hergeleitete Portfolio-Strategie („Binsho“) im laufenden Betrieb so verhält, wie der Backtest erwarten ließ. Die Vergleichsindizes dienen dabei als Vergleich, nicht als Ziel.",
     growth: "Rendite",
     growthDesc: "Zeitgewichtet, nach Handelsgebühren, vor Steuern, bereinigt um Einzahlungen.",
@@ -226,11 +234,10 @@ const T = {
       <ul>
         <li><b>Calmar-Ratio:</b> Setzt die durchschnittliche jährliche Rendite (CAGR) ins Verhältnis zum maximalen Verlust (Max. Drawdown). Ein höherer Wert bedeutet mehr Rendite je Einheit Rückgang. (Hinweis: Wird zusammen mit der CAGR nach 12 Monaten in der entsprechenden Kachel angezeigt.)</li>
       </ul>`,
-    mOos: d => `Alle dargestellten Werte stammen aus dem Betrieb seit dem ${d} („out-of-sample“), nach abgeschlossener Entwicklung und Festlegung der Strategie. Backtest-Daten werden weder gezeigt noch eingemischt. Die Vergleichsindizes werden ab demselben Tag voll investiert gehalten (Buy-and-hold).`,
+    mOos: d => `Alle dargestellten Werte stammen aus dem Live-Simulationsbetrieb in einem Papier-Depot seit dem ${d} („out-of-sample“), nach abgeschlossener Entwicklung und Festlegung der Strategie. Backtest-Daten werden weder gezeigt noch eingemischt. Die Vergleichsindizes werden ab demselben Tag voll investiert gehalten (Buy-and-hold).`,
     stale: "Datenstand verzögert",
     legal: "Impressum &amp; Datenschutz",
     keyFigures: "Kennzahlen",
-    paper: "Simulationsbetrieb (Papierdepot)",
     since: (d, n) => `Seit ${d} · ${n} Tage`, asOf: d => `Datenstand ${d}`,
     twr: "Rendite (TWR)", sinceStart: "seit Start", vs: n => `ggü. ${n}`, excess: "Abstand zum Index",
     maxDd: "Max. Drawdown", curDd: "Akt. Drawdown", fromHigh: "vom Höchststand",
@@ -442,7 +449,7 @@ function renderTiles(m) {
 function render(m) {
   const L = t();
   const stale = isStale(m.as_of) ? `<span class="stale">${L.stale}</span>` : "";
-  el("meta").innerHTML = `<span>${L.paper}</span><span>${L.since(fmtDate(m.start), m.days)}</span><span>${L.asOf(fmtDate(m.as_of))}</span>${stale}`;
+  el("meta").innerHTML = `<span>${L.since(fmtDate(m.start), m.days)}</span><span>${L.asOf(fmtDate(m.as_of))}</span>${stale}`;
   const b = m.benchmarks, k = m.kpi;
   renderTiles(m);
   renderOos();
@@ -464,7 +471,7 @@ function render(m) {
     ["msci_world", "sp500"].map(key => `<tr><td>${shortName(key)}<sup>${noteMark(key)}</sup></td><td>${pct(b[key].twr)}</td><td>${pct(b[key].max_dd, 1, false)}</td>
       <td>${pct(b[key].excess)}</td><td>${num(b[key].dd_ratio)}</td></tr>`).join("");
   // full fund names with ISIN as a footnote (fixed here, not from metrics.json), short names in the table
-  el("cmp-note").innerHTML = ["msci_world", "sp500"].map(key => `<sup>${noteMark(key)}</sup> ${FUND_NOTE[key]}`).join("<br>");
+  el("cmp-note").innerHTML = ["msci_world", "sp500"].map(key => `<sup>${noteMark(key)}</sup>&nbsp;${FUND_NOTE[key]}`).join("<br>");
 }
 
 // ---- apply settings ----

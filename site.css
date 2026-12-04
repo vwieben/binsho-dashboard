@@ -1,11 +1,28 @@
-/* Shared look of all pages: colours, type scale, header with toolbar and page switch, cards, footer.
-   Page files only add what is specific to them. --fs is the text size factor set by A−/A+. */
+/* Shared look of all pages. Page files only add layout that is specific to them.
+   --fs is the text size factor set by A−/A+.
+
+   Type roles (the only ones in use):
+     title     28px / 700 / primary     page title, key figures
+     heading   20px / 700 / primary     section headings, section numbers
+     subhead   16px / 600 / primary     card and box titles, teaser questions
+     lead      17px / 400 / secondary   subtitle under the page title
+     body      15px / 400 / secondary   running text, lists, table cells; strong: 600 / primary
+     small     13px / 400 / muted       captions, meta, labels, legends, table heads, footer, controls; label: 600
+   Accent colour only for things you can click.
+
+   Containers (the only ones in use):
+     card      surface-1, 1px border, radius 10px, padding 16px 20px
+     card.highlight  card with a 3px accent stripe on the left
+*/
 .viz-root {
   --fs: 1;
   color-scheme: light;
   --surface-0: #f5f7fa; --surface-1: #ffffff;
   --text-primary: #0f172a; --text-secondary: #3f4a5c; --text-muted: #64748b;
   --grid: #e5e9f0; --border: #dde3ec; --accent: #0b5cad; --accent-soft: #eaf2fb; --label: #e5e9f0;
+  --radius: 10px; --pad: 16px 20px;
+  --t-title: calc(28px * var(--fs)); --t-heading: calc(20px * var(--fs)); --t-subhead: calc(16px * var(--fs));
+  --t-lead: calc(17px * var(--fs)); --t-body: calc(15px * var(--fs)); --t-small: calc(13px * var(--fs));
 }
 .viz-root[data-theme="dark"] {
   color-scheme: dark;
@@ -17,7 +34,7 @@
 html { scrollbar-gutter: stable; }  /* same horizontal position with and without a scrollbar */
 body { margin: 0; }
 .viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
-  font: calc(15px * var(--fs))/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  font: var(--t-body)/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 960px; margin: 0 auto; padding: 32px 20px 48px; }
 [hidden] { display: none !important; }
 
@@ -28,55 +45,60 @@ header .side { display: flex; flex-direction: column; align-items: flex-end; gap
   header { grid-template-columns: minmax(0, 1fr); }
   header .side { order: -1; align-items: flex-start; }
 }
-header h1 { font-size: calc(28px * var(--fs)); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance; }
-header .teaser { font-size: calc(17px * var(--fs)); line-height: 1.5; color: var(--text-secondary); margin: 0 0 8px; text-wrap: balance; }
-header .lead { font-size: calc(15px * var(--fs)); line-height: 1.6; color: var(--text-secondary); margin: 0; }
-header .byline { font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-muted); margin: 0; }
+header h1 { font-size: var(--t-title); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance; }
+header .teaser { font-size: var(--t-lead); line-height: 1.5; color: var(--text-secondary); margin: 0 0 8px; text-wrap: balance; }
+header .lead { font-size: var(--t-body); line-height: 1.6; color: var(--text-secondary); margin: 0; }
+header .byline { font-size: var(--t-small); line-height: 1.5; color: var(--text-muted); margin: 0; }
 
+/* ---- controls: toolbar and page switch ---- */
 .a11y { display: flex; gap: 8px; flex-wrap: wrap; }
-.a11y .grp { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
-.a11y button { font: inherit; font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-primary); background: transparent; border: 0;
+.a11y .grp { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface-1); }
+.a11y button { font: inherit; font-size: var(--t-small); line-height: 1.5; color: var(--text-primary); background: transparent; border: 0;
   min-width: 36px; min-height: 34px; padding: 4px 10px; cursor: pointer; }
 .a11y .grp button + button { border-left: 1px solid var(--border); }
 .a11y button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .a11y button:disabled { color: var(--text-muted); cursor: default; }
 .a11y button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-/* page switch between study and dashboard */
 .switch { display: flex; align-items: center; gap: 14px; width: calc(320px * var(--fs)); max-width: 100%; padding: 12px 20px 12px 16px;
-  border: 1.5px solid var(--accent); border-radius: 12px; background: var(--surface-1); color: var(--text-primary);
-  text-decoration: none; font-size: calc(15px * var(--fs)); line-height: 1.3; white-space: nowrap; }
+  border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface-1); color: var(--text-primary);
+  text-decoration: none; font-size: var(--t-body); line-height: 1.3; white-space: nowrap; }
 .switch:hover { background: var(--accent); color: #fff; }
 .switch:hover small, .switch:hover svg { color: inherit; }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .switch svg { flex: none; width: 24px; height: 24px; color: var(--accent); stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .switch b { display: block; font-weight: 600; }
-.switch small { display: block; margin-top: 2px; font-size: calc(13px * var(--fs)); color: var(--text-muted); }
+.switch small { display: block; margin-top: 2px; font-size: var(--t-small); color: var(--text-muted); }
 
-/* ---- type scale ---- */
-main h2 { font-size: calc(20px * var(--fs)); line-height: 1.3; font-weight: 700; margin: 36px 0 10px; }
-main h3 { font-size: calc(15px * var(--fs)); line-height: 1.4; font-weight: 600; color: var(--text-primary); margin: 16px 0 4px; }
-main p, main li { font-size: calc(15px * var(--fs)); line-height: 1.6; color: var(--text-secondary); }
+/* ---- type roles ---- */
+main h2 { font-size: var(--t-heading); line-height: 1.3; font-weight: 700; color: var(--text-primary); margin: 36px 0 10px; }
+main h3 { font-size: var(--t-body); line-height: 1.4; font-weight: 600; color: var(--text-primary); margin: 16px 0 4px; }
+main p, main li, main address { font-size: var(--t-body); line-height: 1.6; color: var(--text-secondary); font-style: normal; }
 main p { margin: 0 0 12px; }
-main p b, main li b { color: var(--text-primary); }
+main b, main strong { font-weight: 600; color: var(--text-primary); }
 main ul, main ol { margin: 0 0 12px; padding-left: 22px; }
 main li { margin: 4px 0; }
 main li ul { margin: 4px 0 0; }
-/* small print: captions, chart descriptions, footnotes */
-figcaption, main p.caption { font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-muted); }
+main a:not(.switch) { color: var(--accent); text-underline-offset: 2px; }
+main a:not(.switch):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+figcaption, main p.caption { font-size: var(--t-small); line-height: 1.5; color: var(--text-muted); }
 figcaption b { color: var(--text-secondary); }
 
-/* ---- cards ---- */
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px 6px; margin-bottom: 16px; }
-.card h2 { font-size: calc(16px * var(--fs)); line-height: 1.35; margin: 0 0 6px; }
+/* ---- containers ---- */
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad); margin: 0 0 16px; }
+.card > :last-child { margin-bottom: 0; }
+.card.highlight { border-left: 3px solid var(--accent); }
+.card h2 { font-size: var(--t-subhead); line-height: 1.4; font-weight: 600; margin: 0 0 8px; }
 .card h3:first-of-type { margin-top: 8px; }
 
-/* ---- tables ---- */
-main table { width: 100%; border-collapse: collapse; font-size: calc(14px * var(--fs)); line-height: 1.45; }
-main th { font-weight: 600; }
+/* ---- tables: one style everywhere ---- */
+main table { width: 100%; border-collapse: collapse; font-size: var(--t-body); line-height: 1.45; }
+main th { font-size: var(--t-small); font-weight: 600; color: var(--text-muted); text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--border); }
+main td { color: var(--text-secondary); vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--grid); }
+main tr:last-child td { border-bottom: 0; }
 
 /* ---- footer ---- */
 footer { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border);
-  font-size: calc(12px * var(--fs)); color: var(--text-muted); }
+  font-size: var(--t-small); color: var(--text-muted); }
 footer a { color: var(--text-secondary); text-decoration: none; }
 footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

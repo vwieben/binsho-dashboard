@@ -6,28 +6,27 @@
 <meta name="robots" content="noai, noimageai">
 <title>Dashboard · KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
 <meta name="description" content="Verifikation vor Implementierung: Praxisversuch und Arbeitsprobe von Volker Wieben. Messwerte aus dem Simulationsbetrieb, kein Finanzprodukt.">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=2">
 <style>
-  /* dashboard only: series colours, measurement block, tiles, charts, comparison table, notes */
-  .viz-root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #05a070; --bad: #b3261e; --kpi-neutral: #1e293b; }
-  .viz-root[data-theme="dark"] { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --bad: #e66767; --kpi-neutral: #e2e8f0; }
-  .measured h2 { margin-top: 36px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 4px; color: var(--text-secondary); font-size: calc(13px * var(--fs)); }
+  /* dashboard only (type roles, cards and tables come from site.css): series colours, meta line, tiles, charts */
+  .viz-root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #05a070; --bad: #b3261e; }
+  .viz-root[data-theme="dark"] { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --bad: #e66767; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; color: var(--text-muted); font-size: var(--t-small); }
   .meta:empty::before { content: "\00a0"; }  /* keep one line reserved until the data arrives */
-  .stale { color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; }
-  /* KPI tiles: equal columns (6, 3, 2 or 1, set by fitTiles()), three fixed rows per tile */
-  .tiles { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+  .stale { border: 1px solid var(--border); border-radius: var(--radius); padding: 0 8px; }
+  /* KPI tiles: cards in equal columns (6, 3, 2 or 1, set by fitTiles()), three fixed rows per tile */
+  .tiles { display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 12px; margin: 24px 0 16px; }
   .tile { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left;
-    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 14px; }
   .tile > div { width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .label { font-size: calc(0.8rem * var(--fs)); line-height: 1.3; height: 1.3em; color: var(--text-secondary); }
-  .tile .value { font-size: calc(1.8rem * var(--fs)); line-height: 1.2; height: 1.2em; margin-top: 6px; font-weight: 600;
-    font-variant-numeric: proportional-nums; color: var(--kpi-neutral); }  /* large standalone figures: proportional digits */
-  .tile .ctx { font-size: calc(0.75rem * var(--fs)); line-height: 1.3; height: 1.3em; margin-top: 6px; color: var(--text-muted);
+  .tile .label { font-size: var(--t-small); line-height: 1.3; height: 1.3em; color: var(--text-secondary); }
+  .tile .value { font-size: var(--t-title); line-height: 1.2; height: 1.2em; margin-top: 6px; font-weight: 700;
+    font-variant-numeric: proportional-nums; color: var(--text-primary); }  /* large standalone figures: proportional digits */
+  .tile .ctx { font-size: var(--t-small); line-height: 1.3; height: 1.3em; margin-top: 6px; color: var(--text-muted);
     font-variant-numeric: tabular-nums; }
   .tile .value.none { color: var(--text-muted); font-weight: 400; }
   .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
-  .pair .card { margin-bottom: 0; display: flex; flex-direction: column; min-width: 0; padding-bottom: 8px; }
+  .pair .card { margin-bottom: 0; display: flex; flex-direction: column; min-width: 0; }
   .pair .legend { margin-top: auto; }
   @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }
   /* side by side: the cards share row heights (subgrid: title, description, legend, chart), so legend
@@ -38,29 +37,28 @@
     .pair .legend { margin-top: 0; align-self: end; }
   } }
   .card p.caption.desc { margin: 0 0 1.5em; }  /* one line of air before the legend */
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: calc(12px * var(--fs)); color: var(--text-secondary); margin-bottom: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--t-small); color: var(--text-muted); margin-bottom: 6px; }
   .legend span::before { content: ""; display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--c); }
   .chart { position: relative; }
   .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
   .chart text { fill: var(--text-muted); font-size: calc(11px * var(--fs)); font-variant-numeric: tabular-nums; }
-  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 10px; font-size: calc(12px * var(--fs)); box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 6px 10px; font-size: var(--t-small); box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; }
   .tip b { display: block; margin-bottom: 2px; }
   .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
-  #cmp { font-variant-numeric: tabular-nums; }
-  #cmp th, #cmp td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
-  #cmp th:first-child, #cmp td:first-child { text-align: left; }
-  #cmp td:not(:first-child) { white-space: nowrap; }
-  #cmp th { color: var(--text-secondary); }
   .table-wrap { overflow-x: auto; }
-  .card p.caption.note { margin: 8px 0 10px; }
+  #cmp { font-variant-numeric: tabular-nums; }
+  #cmp th, #cmp td { text-align: right; padding-left: 8px; padding-right: 0; }
+  #cmp th:first-child, #cmp td:first-child { text-align: left; padding-left: 0; }
+  #cmp td:not(:first-child) { white-space: nowrap; }
+  .card p.caption.note { margin: 10px 0 0; }
   @media (max-width: 480px) {
-    main #cmp { font-size: calc(12px * var(--fs)); }
-    #cmp th, #cmp td { padding: 6px 3px; }
-    .card.cmp { padding-left: 10px; padding-right: 10px; }
+    main #cmp { font-size: var(--t-small); }
+    #cmp th, #cmp td { padding-left: 3px; }
+    .card.cmp { padding-left: 12px; padding-right: 12px; }
   }
-  .legal { margin-top: 8px; }
-  .err { padding: 16px; border: 1px solid var(--bad); border-radius: 10px; color: var(--bad); }
+  .legal { margin-top: 24px; }
+  .err { padding: 16px; border: 1px solid var(--bad); border-radius: var(--radius); color: var(--bad); }
 </style>
 </head>
 <body>

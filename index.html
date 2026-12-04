@@ -196,7 +196,7 @@
       <p>Insgesamt durchlief die Codebasis drei Strukturstufen. Aus der Einzeldatei wurde zunächst ein modularer Monolith: weiterhin eine einzige Anwendung, intern nach Aufgabenbereichen in Module zerlegt, aber auf genau ein Vorhaben zugeschnitten. Daraus entstand das Framework, dessen Kern vom konkreten Vorhaben gelöst ist; eine Strategie ist dort nur noch ein austauschbares Profil. Der Bruch zwischen beiden Stufen liegt nicht in der Zahl der Module, sondern darin, wofür der Code gilt: Der Monolith ordnet ein einzelnes Programm, das Framework macht seinen Kern für weitere Vorhaben wiederverwendbar.</p>
       <figure>
         <div class="fig" data-fig="3"></div>
-        <figcaption><b>Abb.&nbsp;3: Drei Strukturstufen der Codebasis.</b> Stufe&nbsp;1&nbsp;und&nbsp;2 unterscheiden sich in der inneren Ordnung, nicht im Geltungsbereich: Beide umfasst derselbe äußere Rahmen, also ein Vorhaben. In Stufe&nbsp;3 entfällt dieser Rahmen; aus dem gemeinsamen Kern gehen die Profile hervor.</figcaption>
+        <figcaption><b>Abb.&nbsp;3: Drei Strukturstufen der Codebasis.</b> Stufe&nbsp;1 und 2 unterscheiden sich in der inneren Ordnung, nicht im Geltungsbereich: Beide umfasst derselbe äußere Rahmen, also ein Vorhaben. In Stufe&nbsp;3 entfällt dieser Rahmen; aus dem gemeinsamen Kern gehen die Profile hervor.</figcaption>
       </figure>
       <p>Um auszuschließen, dass bei diesen Umstrukturierungen Verhalten verloren ging, standen modellgestütztes Code-Review, eine Testsammlung mit Sollwerten und der vollständige Abgleich der Entscheidungsfolge gegen den Referenzstand zur Wahl. Kriterium war Robustheit gegenüber Unaufmerksamkeit bei vertretbarem Pflegeaufwand: Ein Review findet keine unerwarteten Fehler, eine Testsammlung verlangt für jede neue Regel neue Sollwerte.</p>
       <p>Entschieden wurde für den Äquivalenztest. Die umstrukturierte Logik muss über den gesamten Zeitraum exakt dieselbe Entscheidungsfolge erzeugen wie die Referenz, bei null zulässigen Abweichungen. Der Test selbst liefert eine einzelne Kennzahl und läuft ohne Netzwerk, Konto oder Zugangsdaten. Er fungiert seither als Freigabetor: Bei Abweichung geht nichts in Betrieb, jedes fixierte Vorhaben besitzt einen eigenen Sperrtest und gewollte Verhaltensänderungen erfordern eine neue Versionskennung und eine neue Prüfung.</p>
@@ -259,17 +259,15 @@
       <summary><span class="sec-nr">8</span><span class="sec-head"><h2>Ergebnis und Übertragbarkeit</h2><span class="sec-teaser">Was haben die KI-Werkzeuge ersetzt und was nicht?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Die Ausgangsfrage ist durch einen Existenznachweis beantwortet: ein lauffähiges und geprüftes System, erstellt ohne Vorerfahrung in Python, in der Arbeit mit Programmierschnittstellen oder in der Versionsverwaltung. Das Modell ersetzte die fehlende Programmiererfahrung, nicht das Urteil. Dieses kam aus der Prüfpraxis der Ingenieursarbeit: Referenzstand, Abnahmekriterien, Freigabetor. Ohne sie entsteht mit denselben Werkzeugen lauffähiger Code, der nichts belegt.</p>
+      <h3>Übertragbarkeit</h3>
+      <ul>
+      <li><b>Kriterien vor Umsetzung:</b> Abnahmekriterien und Referenzstand stehen fest, bevor gebaut wird. Der Regelfall ist die Zurückweisung (Abschnitte&nbsp;3 und 6).</li>
+      <li><b>Plattformdenken:</b> ein geprüfter gemeinsamer Kern, neue Vorhaben als austauschbare Profile statt neuem Ablaufcode (Abschnitte&nbsp;4 und 5).</li>
+      <li><b>Schutzfunktionen mit Augenmaß:</b> Eine Verlustbremse wurde verworfen, weil Fehlalarme den Betrieb blockieren. Empfohlen wird stattdessen ein Soll-Ist-Abgleich ohne Eingriff (Abschnitt&nbsp;7).</li>
+      <li><b>Randbedingungen zuerst:</b> Externe Rahmenbedingungen grenzen den Lösungsraum ein, bevor Code entsteht (Abschnitt&nbsp;6).</li>
+      </ul>
       </div>
     </details>
-    <section class="card highlight keybox" aria-labelledby="transfer-de">
-      <h2 id="transfer-de">Übertragbarkeit</h2>
-      <ul>
-        <li><b>Kriterien vor Umsetzung:</b> Abnahmekriterien und Referenzstand stehen fest, bevor gebaut wird. Der Regelfall ist die Zurückweisung (Abschnitte&nbsp;3&nbsp;und&nbsp;6).</li>
-        <li><b>Plattformdenken:</b> ein geprüfter gemeinsamer Kern, neue Vorhaben als austauschbare Profile statt neuem Ablaufcode (Abschnitte&nbsp;4&nbsp;und&nbsp;5).</li>
-        <li><b>Schutzfunktionen mit Augenmaß:</b> Eine Verlustbremse wurde verworfen, weil Fehlalarme den Betrieb blockieren. Empfohlen wird stattdessen ein Soll-Ist-Abgleich ohne Eingriff (Abschnitt&nbsp;7).</li>
-        <li><b>Randbedingungen zuerst:</b> Externe Rahmenbedingungen grenzen den Lösungsraum ein, bevor Code entsteht (Abschnitt&nbsp;6).</li>
-      </ul>
-    </section>
   </article>
 
   <!-- ============================== English ============================== -->
@@ -345,7 +343,7 @@
       <p>Overall, the codebase went through three structural stages. The single file first became a modular monolith: still a single application, split internally into modules by area of responsibility, but tailored to exactly one project. From this emerged the framework, whose core is detached from the specific project; a strategy there is merely an interchangeable profile. The break between the two stages lies not in the number of modules, but in what the code applies to: the monolith organises a single program, the framework makes its core reusable for further projects.</p>
       <figure>
         <div class="fig" data-fig="3"></div>
-        <figcaption><b>Fig.&nbsp;3: Three structural stages of the codebase.</b> Stages&nbsp;1&nbsp;and&nbsp;2 differ in their internal order, not in their scope: both are enclosed by the same outer frame, that is one project. In stage&nbsp;3 this frame disappears; the profiles emerge from the shared core.</figcaption>
+        <figcaption><b>Fig.&nbsp;3: Three structural stages of the codebase.</b> Stages&nbsp;1 and 2 differ in their internal order, not in their scope: both are enclosed by the same outer frame, that is one project. In stage&nbsp;3 this frame disappears; the profiles emerge from the shared core.</figcaption>
       </figure>
       <p>To rule out that behaviour was lost during these restructurings, the options were model-assisted code review, a test suite with expected values and a complete comparison of the decision sequence against the reference version. The criterion was robustness against inattention at a reasonable maintenance effort: a review does not find unexpected errors, and a test suite requires new expected values for every new rule.</p>
       <p>The decision went to the equivalence test. Over the entire period, the restructured logic must produce exactly the same sequence of decisions as the reference, with zero permitted deviations. The test itself delivers a single figure and runs without network, account or credentials. Since then it has acted as a release gate: if there is a deviation, nothing goes into operation, every frozen project has its own lock test, and intended changes in behaviour require a new version identifier and a new test.</p>
@@ -408,17 +406,15 @@
       <summary><span class="sec-nr">8</span><span class="sec-head"><h2>Result and transferability</h2><span class="sec-teaser">What did the AI tools replace, and what not?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>The original question is answered by a proof of existence: a working and tested system, built without prior experience in Python, in working with programming interfaces or in version control. The model replaced the missing programming experience, not the judgement. That came from the testing practice of engineering: reference version, acceptance criteria, release gate. Without them, the same tools produce runnable code that proves nothing.</p>
+      <h3>Transferability</h3>
+      <ul>
+      <li><b>Criteria before implementation:</b> acceptance criteria and reference version are fixed before anything is built. Rejection is the normal case (sections&nbsp;3 and 6).</li>
+      <li><b>Platform thinking:</b> one tested shared core, new projects as interchangeable profiles instead of new process code (sections&nbsp;4 and 5).</li>
+      <li><b>Protective functions with a sense of proportion:</b> a loss brake was dropped because false alarms block operation. A target/actual comparison without intervention is recommended instead (section&nbsp;7).</li>
+      <li><b>Constraints first:</b> external framework conditions narrow the solution space before any code is written (section&nbsp;6).</li>
+      </ul>
       </div>
     </details>
-    <section class="card highlight keybox" aria-labelledby="transfer-en">
-      <h2 id="transfer-en">Transferability</h2>
-      <ul>
-        <li><b>Criteria before implementation:</b> acceptance criteria and reference version are fixed before anything is built. Rejection is the normal case (sections&nbsp;3&nbsp;and&nbsp;6).</li>
-        <li><b>Platform thinking:</b> one tested shared core, new projects as interchangeable profiles instead of new process code (sections&nbsp;4&nbsp;and&nbsp;5).</li>
-        <li><b>Protective functions with a sense of proportion:</b> a loss brake was dropped because false alarms block operation. A target/actual comparison without intervention is recommended instead (section&nbsp;7).</li>
-        <li><b>Constraints first:</b> external framework conditions narrow the solution space before any code is written (section&nbsp;6).</li>
-      </ul>
-    </section>
   </article>
 
   <div class="legal">

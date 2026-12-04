@@ -5,10 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <title>Impressum und Datenschutz</title>
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="site.css?v=11">
+<script src="framebox.js?v=1"></script>
+<script>/* shown in a dialog of the study or the dashboard: loaded as impressum.html?embed */ frameBoxEmbedded();</script>
 <style>
   /* legal notice only (type roles and cards come from site.css) */
   header + .card, header + noscript + .card { margin-top: var(--s4); }
+  /* in a dialog: title only, the dialog has its own bar */
+  .embed header .side, .embed noscript { display: none; }
+  .embed header + .card { margin-top: var(--s3); }
   .err { padding: var(--s2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-secondary); }
 </style>
 </head>
@@ -164,6 +169,9 @@ function applyText() {
   el("fs-up").setAttribute("aria-label", L.larger); el("fs-up").title = L.larger;
   applyTheme();
   renderContact();
+  // in a dialog, outside links open in a new tab instead of inside the frame
+  if (document.documentElement.classList.contains("embed"))
+    document.querySelectorAll('main a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
 }
 
 el("lang-de").addEventListener("click", () => { lang = "de"; store.set("lang", lang); applyText(); });

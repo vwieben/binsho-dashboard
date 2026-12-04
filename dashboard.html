@@ -6,12 +6,9 @@
 <meta name="robots" content="noai, noimageai">
 <title>Dashboard · KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
 <meta name="description" content="Verifikation vor Implementierung: Praxisversuch und Arbeitsprobe von Volker Wieben. Messwerte aus dem Simulationsbetrieb, kein Finanzprodukt.">
-<link rel="stylesheet" href="site.css?v=10">
-<script>/* shown inside the study's dialog: index.html loads dashboard.html?embed */ if (new URLSearchParams(location.search).has("embed")) {
-  document.documentElement.classList.add("embed");
-  // Esc inside the frame closes the study's dialog
-  addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage("binsho:close-dashboard", "*"); });
-}</script>
+<link rel="stylesheet" href="site.css?v=11">
+<script src="framebox.js?v=1"></script>
+<script>/* shown inside the study's dialog: index.html loads dashboard.html?embed */ frameBoxEmbedded();</script>
 <style>
   /* dashboard only (type roles, cards and tables come from site.css): meta line, tiles, charts.
      Charts use one accent: the measured strategy in the accent colour, the comparison indices in greys,
@@ -70,8 +67,7 @@
   }
   .legal { margin-top: var(--s3); }
   /* embedded in the study's dialog: the dialog has its own title bar, the study its own footer */
-  .embed header, .embed footer, .embed .legal { display: none; }
-  .embed main { padding-top: var(--s1); padding-bottom: var(--s4); }
+  .embed header, .embed .legal { display: none; }
   .embed .measured h2 { margin-top: 0; }
   .err { padding: var(--s2); border: 1px solid var(--bad); border-radius: var(--radius); color: var(--bad); }
 </style>
@@ -199,6 +195,7 @@ const T = {
     stale: "Data delayed",
     legal: "Legal notice &amp; Privacy",
     aiNote: "AI disclosure",
+    newTab: "Open in new tab ↗", close: "Close", legalTitle: "Legal notice and privacy",
     keyFigures: "Key figures",
     since: (d, n) => `Since ${d} · ${n} days`, asOf: d => `Data as of ${d}`,
     twr: "Return (TWR)", sinceStart: "since start", vs: n => `vs ${n}`, excess: "Difference to index",
@@ -247,6 +244,7 @@ const T = {
     stale: "Datenstand verzögert",
     legal: "Impressum &amp; Datenschutz",
     aiNote: "KI-Hinweis",
+    newTab: "In neuem Tab öffnen ↗", close: "Schließen", legalTitle: "Impressum und Datenschutz",
     keyFigures: "Kennzahlen",
     since: (d, n) => `Seit ${d} · ${n} Tage`, asOf: d => `Datenstand ${d}`,
     twr: "Rendite (TWR)", sinceStart: "seit Start", vs: n => `ggü. ${n}`, excess: "Abstand zum Index",
@@ -525,6 +523,11 @@ if (sysDark && sysDark.addEventListener) sysDark.addEventListener("change", e =>
 
 applyFs();
 applyText();
+
+// legal notice in a dialog (framebox.js); not inside the study's dialog, whose footer is hidden anyway
+if (!document.documentElement.classList.contains("embed"))
+  frameBox({ page: "impressum.html", hash: "impressum", key: () => [lang, theme, fsIdx].join("|"),
+    text: () => ({ label: T[lang].legalTitle, newTab: T[lang].newTab, close: T[lang].close }) });
 
 fetch("metrics.json", { cache: "no-store" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })

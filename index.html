@@ -6,7 +6,8 @@
 <meta name="robots" content="noai, noimageai">
 <title>KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
 <meta name="description" content="Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage. Projektstudie von Volker Wieben.">
-<link rel="stylesheet" href="site.css?v=10">
+<link rel="stylesheet" href="site.css?v=11">
+<script src="framebox.js?v=1"></script>
 <style>
   /* study only (tokens, type roles and containers come from site.css) */
   /* sections as data sheet rows: hairlines between them, a margin column with the number, text to the right */
@@ -71,22 +72,6 @@
   .marker-fill-muted { fill: var(--text-muted); }
 
   .legal { margin-top: var(--s6); }
-
-  /* dashboard dialog: the dashboard page in a frame above the report */
-  dialog.dash { width: min(1040px, calc(100vw - 32px)); height: calc(100vh - 48px); max-width: none; max-height: none; padding: 0;
-    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-0); color: var(--text-primary); overflow: hidden; }
-  dialog.dash[open] { display: flex; flex-direction: column; }
-  dialog.dash::backdrop { background: rgba(12, 14, 17, 0.55); }
-  .dash-bar { flex: none; display: flex; justify-content: flex-end; padding: var(--s1) var(--s2) 0; }
-  .dash-actions { display: flex; align-items: center; gap: var(--s2); }
-  .dash-actions a { font: var(--t-small)/1.5 var(--font-mono); color: var(--accent); }
-  .dash-close { font: var(--t-small)/1 var(--font-mono); min-width: 32px; min-height: 32px; color: var(--text-primary); background: transparent;
-    border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
-  .dash-close:hover { color: var(--accent); border-color: var(--accent); }
-  .dash-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  dialog.dash iframe { flex: 1; width: 100%; border: 0; display: block; background: var(--surface-0); }
-  html.dash-open { overflow: hidden; }
-  @media (max-width: 760px) { dialog.dash { width: 100vw; height: 100dvh; border: 0; border-radius: 0; } }
 </style>
 </head>
 <body>
@@ -422,16 +407,6 @@
     <p data-i18n="isNotText"></p>
   </div>
 
-  <dialog class="dash" id="dash" aria-label="Dashboard">
-    <div class="dash-bar">
-      <div class="dash-actions">
-        <a href="dashboard.html" target="_blank" rel="noopener" data-i18n="dashNewTab"></a>
-        <button type="button" class="dash-close" id="dash-close" autofocus>✕</button>
-      </div>
-    </div>
-    <iframe id="dash-frame" title="Dashboard"></iframe>
-  </dialog>
-
   <footer>
     <a href="impressum.html" data-i18n="legal"></a>
     <span aria-hidden="true">·</span>
@@ -451,7 +426,7 @@ const T = {
     h1: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
     teaser: "Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage",
     byline: "Volker Wieben · Stand: Oktober 2026",
-    dashNewTab: "In neuem Tab öffnen ↗", close: "Schließen",
+    newTab: "In neuem Tab öffnen ↗", close: "Schließen", legalTitle: "Impressum und Datenschutz",
     dashLink: "Zum Dashboard des Live-Simulationsbetriebs",
     legal: "Impressum &amp; Datenschutz",
     aiNote: "KI-Hinweis",
@@ -480,7 +455,7 @@ const T = {
     h1: "AI-assisted development of a rule-based software platform in Python",
     teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
     byline: "Volker Wieben · As of October 2026",
-    dashNewTab: "Open in new tab ↗", close: "Close",
+    newTab: "Open in new tab ↗", close: "Close", legalTitle: "Legal notice and privacy",
     dashLink: "To the dashboard of the live simulated operation",
     legal: "Legal notice &amp; Privacy",
     aiNote: "AI disclosure",
@@ -663,32 +638,12 @@ applyFs();
 applyText();
 openFromHash();
 
-// ---- dashboard dialog: the dashboard page in a frame; plain link to dashboard.html without JavaScript ----
-const dash = el("dash"), dashFrame = el("dash-frame");
-let dashKey = "";
+// ---- dashboard and legal notice in a dialog (framebox.js); plain links without JavaScript ----
 const settingsKey = () => [lang, theme, fsIdx].join("|");
-function openDash() {
-  if (!dash.showModal) { location.href = "dashboard.html"; return; }
-  // load on first open; reload when language, colour mode or text size changed since (the frame reads them on load)
-  if (dashKey !== settingsKey()) { dashFrame.src = "dashboard.html?embed"; dashKey = settingsKey(); }
-  el("dash-close").setAttribute("aria-label", T[lang].close); el("dash-close").title = T[lang].close;
-  document.documentElement.classList.add("dash-open");
-  dash.showModal();
-  if (location.hash !== "#dashboard") history.replaceState(null, "", "#dashboard");
-}
-function closeDash() { if (dash.open) dash.close(); }
-dash.addEventListener("close", () => {
-  document.documentElement.classList.remove("dash-open");
-  if (location.hash === "#dashboard") history.replaceState(null, "", location.pathname + location.search);
-});
-dash.addEventListener("click", e => { if (e.target === dash) closeDash(); });   // click on the dark backdrop
-el("dash-close").addEventListener("click", closeDash);
-addEventListener("message", e => { if (e.data === "binsho:close-dashboard" && e.source === dashFrame.contentWindow) closeDash(); });
-document.querySelectorAll('a.dashlink').forEach(a => a.addEventListener("click", e => {
-  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;   // new tab etc. stays a normal link
-  e.preventDefault(); openDash();
-}));
-if (location.hash === "#dashboard") openDash();
+frameBox({ page: "dashboard.html", hash: "dashboard", wide: true, key: settingsKey,
+  text: () => ({ label: "Dashboard", newTab: T[lang].newTab, close: T[lang].close }) });
+frameBox({ page: "impressum.html", hash: "impressum", key: settingsKey,
+  text: () => ({ label: T[lang].legalTitle, newTab: T[lang].newTab, close: T[lang].close }) });
 </script>
 <script data-goatcounter="https://binsho.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

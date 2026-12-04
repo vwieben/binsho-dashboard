@@ -6,7 +6,7 @@
 <meta name="robots" content="noai, noimageai">
 <title>KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python</title>
 <meta name="description" content="Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage. Projektstudie von Volker Wieben.">
-<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="site.css?v=10">
 <style>
   /* study only (tokens, type roles and containers come from site.css) */
   /* sections as data sheet rows: hairlines between them, a margin column with the number, text to the right */
@@ -126,7 +126,7 @@
   <!-- ============================== Deutsch ============================== -->
   <article lang="de" data-lang="de">
     <section class="card highlight keybox" aria-labelledby="glance-de">
-      <h2 id="glance-de"><span class="ph">Wie belastbar sind Ergebnisse aus der Zusammenarbeit mit Large&nbsp;Language&nbsp;Models</span> <span class="ph">und wie lassen sie sich unabhängig prüfen?</span></h2>
+      <h2 id="glance-de">Wie belastbar sind Ergebnisse aus der Zusammenarbeit mit Large Language Models und wie lassen sie sich unabhängig prüfen?</h2>
       <ul>
         <li><b>Vorgehen:</b>
           <ol>
@@ -144,7 +144,7 @@
     </section>
     <p class="toggle-all" data-label="Abschnitte"><button type="button" data-open="Alle aufklappen" data-close="Alle zuklappen">Alle aufklappen</button></p>
     <details class="sec" id="fragestellung">
-      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Fragestellung und Prüfrahmen</h2><span class="sec-teaser">Wie belastbar sind Ergebnisse, die in der Zusammenarbeit mit aktuellen Large&nbsp;Language&nbsp;Models (LLMs) entstehen?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Fragestellung und Prüfrahmen</h2><span class="sec-teaser">Wie belastbar sind Ergebnisse, die in der Zusammenarbeit mit aktuellen Large Language Models (LLMs) entstehen?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Viele Aufgaben, die einem LLM im Chat gestellt werden, liefern Antworten, die zunächst belastbar wirken. Ob sie halten, zeigt sich erst bei gezielter Prüfung. Bis dahin bleiben Halluzinationen, also plausibel formulierte, aber erfundene Inhalte, verborgen. Die erste methodische Entscheidung betraf daher den Prüfrahmen, nicht die Aufgabe. Gewählt wurde Softwareentwicklung, weil Quellcode falsifizierbar ist: Eine falsche Antwort bricht dort schnell und ohne gezielte Suche. Ein erfundener Variablenname wird bereits im Editor markiert oder scheitert spätestens bei der Ausführung.</p>
       <p>Daraus ergibt sich eine Staffel von Prüfinstanzen. Jede erfasst eine Fehlerklasse, die der vorigen verborgen bleibt.</p>
@@ -216,7 +216,7 @@
       </div>
     </details>
     <details class="sec" id="muster">
-      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>Das Muster über alle Messreihen</h2><span class="sec-teaser">Warum trug keiner von 19&nbsp;Signalansätzen, aber 8&nbsp;von&nbsp;13&nbsp;Ansätzen zur Depotzusammensetzung?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>Das Muster über alle Messreihen</h2><span class="sec-teaser">Warum trug keiner von 19 Signalansätzen, aber 8 von 13 Ansätzen zur Depotzusammensetzung?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Nachträglich nach Fragestellung klassifiziert, zerfallen alle Prüfungen in zwei Klassen mit gegensätzlicher Bilanz. Als tragend gilt ein Ansatz, der den Referenzstand nach Kosten und Steuern bei Jahresrendite und maximalem Drawdown übertrifft. Die Messzeiträume reichen je nach Datenverfügbarkeit bis 1972 zurück.</p>
       <div class="table-wrap"><table>
@@ -256,7 +256,7 @@
       </div>
     </details>
     <details class="sec" id="ergebnis">
-      <summary><span class="sec-nr">8</span><span class="sec-head"><h2>Ergebnis und Übertragbarkeit</h2><span class="sec-teaser">Was haben die <span class="nw">KI-Werkzeuge</span> ersetzt und was nicht?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">8</span><span class="sec-head"><h2>Ergebnis und Übertragbarkeit</h2><span class="sec-teaser">Was haben die KI-Werkzeuge ersetzt und was nicht?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Die Ausgangsfrage ist durch einen Existenznachweis beantwortet: ein lauffähiges und geprüftes System, erstellt ohne Vorerfahrung in Python, in der Arbeit mit Programmierschnittstellen oder in der Versionsverwaltung. Das Modell ersetzte die fehlende Programmiererfahrung, nicht das Urteil. Dieses kam aus der Prüfpraxis der Ingenieursarbeit: Referenzstand, Abnahmekriterien, Freigabetor. Ohne sie entsteht mit denselben Werkzeugen lauffähiger Code, der nichts belegt.</p>
       </div>
@@ -275,7 +275,7 @@
   <!-- ============================== English ============================== -->
   <article lang="en" data-lang="en" hidden>
     <section class="card highlight keybox" aria-labelledby="glance-en">
-      <h2 id="glance-en"><span class="ph">How reliable are results from collaboration with large&nbsp;language&nbsp;models,</span> <span class="ph">and how can they be verified independently?</span></h2>
+      <h2 id="glance-en">How reliable are results from collaboration with large language models, and how can they be verified independently?</h2>
       <ul>
         <li><b>Approach:</b>
           <ol>
@@ -293,7 +293,7 @@
     </section>
     <p class="toggle-all" data-label="Sections"><button type="button" data-open="Expand all" data-close="Collapse all">Expand all</button></p>
     <details class="sec" id="question">
-      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Research question and test framework</h2><span class="sec-teaser">How reliable are results produced in collaboration with current large&nbsp;language&nbsp;models (LLMs)?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">1</span><span class="sec-head"><h2>Research question and test framework</h2><span class="sec-teaser">How reliable are results produced in collaboration with current large language models (LLMs)?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Many tasks put to an LLM in a chat produce answers that seem reliable at first. Whether they hold up only becomes clear under targeted testing. Until then, hallucinations, that is plausibly worded but invented content, remain hidden. The first methodological decision therefore concerned the test framework, not the task. Software development was chosen because source code is falsifiable: a wrong answer breaks quickly there, without any targeted search. An invented variable name is already flagged in the editor or fails at the latest when the code runs.</p>
       <p>This results in a sequence of test stages. Each one catches a class of errors that remains hidden from the previous one.</p>
@@ -365,7 +365,7 @@
       </div>
     </details>
     <details class="sec" id="pattern">
-      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>The pattern across all measurement series</h2><span class="sec-teaser">Why did none of 19&nbsp;signal approaches hold up, while 8&nbsp;of&nbsp;13&nbsp;approaches on portfolio composition did?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span class="sec-nr">6</span><span class="sec-head"><h2>The pattern across all measurement series</h2><span class="sec-teaser">Why did none of 19 signal approaches hold up, while 8 of 13 approaches on portfolio composition did?</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sec-body">
       <p>Classified afterwards by research question, all tests fall into two classes with opposite results. An approach counts as viable if it beats the reference version after costs and taxes in both annual return and maximum drawdown. Depending on data availability, the measurement periods go back as far as 1972.</p>
       <div class="table-wrap"><table>
@@ -450,8 +450,8 @@
 const T = {
   de: {
     title: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
-    h1: '<span class="ph"><span class="nw">KI-gestützte</span> Entwicklung</span> <span class="ph">einer regelbasierten Softwareplattform in Python</span>',
-    teaser: '<span class="ph">Verifikation vor Implementierung:</span> <span class="ph">Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage</span>',
+    h1: "KI-gestützte Entwicklung einer regelbasierten Softwareplattform in Python",
+    teaser: "Verifikation vor Implementierung: Methodik und Entscheidungsfindung am Beispiel regelbasierter Kapitalanlage",
     byline: "Volker Wieben · Stand: Oktober 2026",
     dashNewTab: "In neuem Tab öffnen ↗", close: "Schließen",
     dashLink: "Zum Dashboard des Live-Simulationsbetriebs",
@@ -478,8 +478,8 @@ const T = {
   },
   en: {
     title: "AI-assisted development of a rule-based software platform in Python",
-    h1: '<span class="ph"><span class="nw">AI-assisted</span> development</span> <span class="ph">of a <span class="nw">rule-based</span> software platform in Python</span>',
-    teaser: '<span class="ph">Verification before implementation:</span> <span class="ph">method and <span class="nw">decision-making</span>, illustrated by <span class="nw">rule-based</span> investing</span>',
+    h1: "AI-assisted development of a rule-based software platform in Python",
+    teaser: "Verification before implementation: method and decision-making, illustrated by rule-based investing",
     byline: "Volker Wieben · As of October 2026",
     dashNewTab: "Open in new tab ↗", close: "Close",
     dashLink: "To the dashboard of the live simulated operation",

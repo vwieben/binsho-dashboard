@@ -94,16 +94,12 @@ figcaption, main p.caption { font-size: var(--t-small); line-height: 1.5; color:
 figcaption b { color: var(--text-secondary); font-family: var(--font-mono); font-weight: 500; }
 sup { font-family: var(--font-mono); font-size: 0.7em; }
 
-/* ---- line breaks: one rule set for all pages ----
-   Short display text (titles, headings, teasers, labels, table cells) is balanced: lines of similar length, no hyphenation.
-   Running text fills the line, is hyphenated and avoids a lone word in the last line.
-   Long display text is split into phrases (.ph): lines break between phrases first, inside a phrase only if it is too long.
-   Terms stay whole: hyphenated words (.nw) and multi-word names (Large&nbsp;Language&nbsp;Models) do not break.
-   Non-breaking spaces also bind a label or number to what belongs to it (Abb.&nbsp;3, 8&nbsp;von&nbsp;13, §&nbsp;5). */
-.ph { display: inline-block; }
-.nw { white-space: nowrap; }
-h1, h2, h3, header .teaser, .sec-teaser, main th, main td, .tile .label, .dashlink span { text-wrap: balance; hyphens: manual; -webkit-hyphens: manual; }
+/* ---- line breaks ----
+   Headings and other display text wrap naturally: a line breaks where it runs out of room, nothing more.
+   Running text is hyphenated and avoids a lone word in the last line.
+   Non-breaking spaces only in running text, binding a label or number to what belongs to it (Abb.&nbsp;3, §&nbsp;5). */
 main p, main li, main address, figcaption, footer { text-wrap: pretty; }
+header .teaser { text-wrap: wrap; hyphens: manual; -webkit-hyphens: manual; }  /* display text, not running text */
 
 /* ---- containers ---- */
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad); margin: 0 0 var(--s2); }
